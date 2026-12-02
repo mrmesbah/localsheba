@@ -2111,3 +2111,349 @@ a {
     gap: 6px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   LOCATION PICKER (Division > District > Upazila > Area)
+   -------------------------------------------------------------------------- */
+.loc-search-box {
+  position: relative;
+}
+
+.loc-search-box i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+.loc-search-box input {
+  padding: 10px 14px 10px 38px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+}
+
+.loc-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 0.8rem;
+  min-height: 22px;
+}
+
+.loc-crumb {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.loc-crumb.current {
+  color: var(--text-dark);
+  font-weight: 700;
+}
+
+.loc-crumb-sep {
+  font-size: 0.6rem;
+  color: var(--text-light);
+}
+
+.loc-pick-list {
+  max-height: min(60vh, 460px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+
+.loc-pick-group {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 10px 4px 2px;
+}
+
+.loc-pick-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: #FFFFFF;
+  transition: var(--transition-fast);
+}
+
+.loc-pick-item:hover:not([disabled]) {
+  border-color: var(--primary-light);
+  background: var(--primary-soft);
+}
+
+.loc-pick-item.selected {
+  border-color: var(--primary-color);
+  background: var(--primary-soft);
+}
+
+.loc-pick-item[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.loc-pick-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-soft);
+  color: var(--primary-color);
+}
+
+.loc-pick-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.loc-pick-label {
+  font-weight: 700;
+  color: var(--text-dark);
+  font-size: 0.92rem;
+}
+
+.loc-pick-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.loc-pick-arrow {
+  color: var(--text-light);
+  font-size: 0.8rem;
+}
+
+.loc-pick-soon {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--secondary-dark);
+  background: var(--secondary-soft);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.loc-pick-item .radio-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.loc-pick-item.selected .radio-dot {
+  border-color: var(--primary-color);
+}
+
+.loc-pick-item.selected .radio-dot::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--primary-color);
+}
+
+/* --------------------------------------------------------------------------
+   PREMIUM LOGIN / SIGNUP (two-tone brand theme: blue + orange)
+   -------------------------------------------------------------------------- */
+.auth-modal-content {
+  border: none;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(10, 54, 92, 0.35);
+}
+
+.auth-hero {
+  position: relative;
+  text-align: center;
+  color: #FFFFFF;
+  padding: 28px 22px 22px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 140, 66, 0.55) 0%, rgba(255, 140, 66, 0) 45%),
+    linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 55%, var(--primary-light) 100%);
+}
+
+.auth-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 18px;
+  background: #FFFFFF;
+  border-radius: 18px 18px 0 0;
+}
+
+.auth-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  opacity: 0.85;
+}
+
+.auth-hero-logo {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 8px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--secondary-color), var(--secondary-dark));
+  box-shadow: 0 8px 20px rgba(255, 140, 66, 0.45);
+}
+
+.auth-hero-brand {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #FFD3B5;
+}
+
+.auth-hero-title {
+  font-weight: 800;
+  font-size: 1.2rem;
+  margin: 4px 0 4px;
+  color: #FFFFFF;
+}
+
+.auth-hero-sub {
+  font-size: 0.82rem;
+  opacity: 0.85;
+  margin: 0 auto 12px;
+  max-width: 320px;
+}
+
+.auth-trust {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+
+.auth-trust > span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.auth-trust i {
+  color: #FFB07A;
+  margin-right: 2px;
+}
+
+#loginModal .modal-body {
+  padding-top: 8px !important;
+}
+
+.auth-switch {
+  display: flex;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+}
+
+.auth-switch .btn {
+  border: none;
+  padding: 8px 0;
+}
+
+.auth-switch .btn.btn-primary {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(15, 76, 129, 0.3);
+}
+
+#loginModal .input-group {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: #F9FAFB;
+  transition: var(--transition-fast);
+}
+
+#loginModal .input-group:focus-within {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+  background: #FFFFFF;
+}
+
+#loginModal .input-group > * {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#loginModal .input-group .form-control {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+
+#loginSubmitBtn {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+  border: none;
+  color: #FFFFFF;
+  padding: 12px 0;
+  box-shadow: 0 8px 20px rgba(15, 76, 129, 0.3) !important;
+}
+
+#signupSubmitBtn {
+  background: linear-gradient(135deg, var(--secondary-color), var(--secondary-dark));
+  border: none;
+  color: #FFFFFF !important;
+  padding: 12px 0;
+  box-shadow: 0 8px 20px rgba(255, 140, 66, 0.35) !important;
+}
+
+#loginModal .btn-check:checked + .btn-outline-primary {
+  background: var(--primary-soft);
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+#loginModal .btn-check:checked + .btn-outline-warning {
+  background: var(--secondary-soft);
+  border-color: var(--secondary-color);
+}
+
+/* Hero slogan: second line highlighted in brand orange */
+.hero-tagline-title .hero-highlight {
+  background: linear-gradient(90deg, #FFB07A, #FF8C42);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-tagline-sub {
+  font-size: 1rem;
+  font-weight: 500;
+}
