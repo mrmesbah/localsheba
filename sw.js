@@ -1,10 +1,11 @@
-const CACHE_NAME = 'local-seba-v1';
+const CACHE_NAME = 'local-seba-v3';
 const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/css/style.css',
-  '/js/app.js',
-  '/manifest.json'
+  './',
+  'index.html',
+  'css/style.css',
+  'js/locations.js',
+  'js/app.js',
+  'manifest.json'
 ];
 
 // Install Event

@@ -14,7 +14,7 @@
       "sizes": "512x512"
     }
   ],
-  "start_url": "/",
+  "start_url": "./",
   "background_color": "#0F4C81",
   "theme_color": "#0F4C81",
   "display": "standalone",

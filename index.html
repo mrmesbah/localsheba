@@ -33,10 +33,10 @@
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Local Seba - All Local Services in One Place | সকল লোকাল সেবা, এক জায়গায়</title>
+  <title>লোকাল সেবা - সকল লোকাল সেবা এখন হাতের মুঠোয় | Local Seba</title>
 
   <!-- PWA & Mobile Meta Tags -->
-  <link rel="manifest" href="/manifest.json" />
+  <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0F4C81" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -59,7 +59,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <!-- Custom App CSS -->
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
@@ -75,8 +75,7 @@
             <i class="fa-solid fa-handshake-angle"></i>
           </div>
           <div class="logo-text d-none d-sm-block">
-            <span class="brand-name">Local Seba</span>
-            <span class="badge bg-warning text-dark fs-7 rounded-pill ms-1">লোকাল সেবা</span>
+            <span class="brand-name" data-i18n="appName">লোকাল সেবা</span>
           </div>
         </div>
 
@@ -167,12 +166,10 @@
       <div class="hero-pwa-card mb-4">
         <div class="welcome-badge">
           <i class="fa-solid fa-sparkles text-warning"></i>
-          <span data-i18n="welcomeBannerBadge">ওয়েলকাম টু লোকাল সেবা</span>
+          <span data-i18n="welcomeBannerBadge">লোকাল সেবায় স্বাগতম</span>
         </div>
-        <h1 class="hero-tagline-title" id="homeHeroTitle">সকল লোকাল সেবা, এক জায়গায়।</h1>
-        <p class="hero-tagline-sub" data-i18n="homeHeroSub">
-          আপনার নিজ ইউনিয়ন ও উপজেলায় যাচাইকৃত রাজমিস্ত্রি, ইলেকট্রিশিয়ান, প্লাম্বার, টিউটর, মেকানিকের সাথে সরাসরি কথা বলুন।
-        </p>
+        <h1 class="hero-tagline-title" id="homeHeroTitle"><span data-i18n="heroTitleA">সকল লোকাল সেবা</span><br><span class="hero-highlight" data-i18n="heroTitleB">এখন হাতের মুঠোয়</span></h1>
+        <p class="hero-tagline-sub" data-i18n="homeHeroSub">আপনার এলাকার বিশ্বস্ত হাত, এক ক্লিকেই।</p>
         <div class="d-flex gap-2 flex-wrap">
           <button class="btn btn-light rounded-pill px-3 py-2 fw-bold text-primary btn-sm shadow-sm" id="heroQuickSearchBtn">
             <span data-i18n="findServicesNearYou">🔍 সেবা খুঁজুন</span>
@@ -288,7 +285,7 @@
       <!-- Filter Chips & Sorting Bar -->
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 bg-white p-3 rounded-3 border">
         <div class="d-flex gap-2 flex-wrap">
-          <span id="activeUnionChip" class="badge bg-primary px-3 py-2 rounded-pill cursor-pointer" id="catListUnionBtn">
+          <span id="activeUnionChip" class="badge bg-primary px-3 py-2 rounded-pill cursor-pointer" role="button" tabindex="0">
             <i class="fa-solid fa-location-dot me-1"></i> <span id="catListUnionText">সকল ইউনিয়ন</span>
           </span>
           <span id="activeCountChip" class="badge bg-light text-dark border px-3 py-2 rounded-pill">
@@ -296,11 +293,17 @@
           </span>
         </div>
 
-        <select id="catListSortSelect" class="form-select form-select-sm border-0 bg-light rounded-pill px-3 py-2 fw-semibold" style="width: auto;">
+        <div class="d-flex align-items-center gap-2 cat-list-controls">
+        <button type="button" id="catListFilterBtn" class="btn btn-light btn-sm rounded-pill px-3 py-2 fw-semibold position-relative text-nowrap">
+          <i class="fa-solid fa-sliders me-1"></i><span data-i18n="btnFilter">ফিল্টার</span>
+          <span id="catListFilterCount" class="badge rounded-pill bg-danger ms-1 d-none">0</span>
+        </button>
+        <select id="catListSortSelect" class="form-select form-select-sm border-0 bg-light rounded-pill px-3 py-2 fw-semibold" style="width: auto;" aria-label="Sort">
           <option value="rating" data-i18n="optSortRating">সর্বোচ্চ রেটিং</option>
           <option value="experience" data-i18n="optSortExp">সর্বোচ্চ অভিজ্ঞতা</option>
           <option value="recent" data-i18n="optSortRecent">সর্বশেষ সক্রিয়</option>
         </select>
+        </div>
       </div>
 
       <div class="row g-3" id="categoryProvidersGrid">
@@ -684,8 +687,8 @@
             <i class="fa-solid fa-handshake-angle"></i>
           </div>
           <div>
-            <h5 class="m-0 fw-bold text-white fs-5">Local Seba <span class="badge bg-warning text-dark fs-7 rounded-pill ms-1">লোকাল সেবা</span></h5>
-            <small class="text-light opacity-75">All Local Services in One Place | সকল লোকাল সেবা, এক জায়গায়</small>
+            <h5 class="m-0 fw-bold text-white fs-5" data-i18n="appName">লোকাল সেবা</h5>
+            <small class="text-light opacity-75" data-i18n="homeHeroTitle">সকল লোকাল সেবা এখন হাতের মুঠোয়।</small>
           </div>
         </div>
         <div class="d-flex align-items-center gap-3 flex-wrap">
@@ -848,24 +851,15 @@
           </h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body p-4">
-          <div class="mb-3">
-            <label class="form-label fw-bold text-muted small" data-i18n="lblDistrict">জেলা</label>
-            <select id="modalDistrictSelect" class="form-select form-select-m3">
-              <option value="Bhola" data-i18n="distBhola">ভোলা</option>
-            </select>
+        <div class="modal-body p-3 p-sm-4">
+          <div class="loc-search-box mb-3">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="locationSearchInput" class="form-control" placeholder="ইউনিয়ন বা পৌরসভার নাম লিখুন..." data-i18n-placeholder="locSearchPlaceholder" autocomplete="off" />
           </div>
-
-          <div class="mb-3">
-            <label class="form-label fw-bold text-muted small" data-i18n="lblUnion">ইউনিয়ন / এলাকা নির্বাচন করুন</label>
-            <div class="union-list-group" id="locationUnionsList">
-              <!-- Populated dynamically -->
-            </div>
+          <nav class="loc-breadcrumb mb-2" id="locationBreadcrumb" aria-label="Location steps"></nav>
+          <div class="loc-pick-list" id="locationUnionsList">
+            <!-- Populated dynamically -->
           </div>
-
-          <button type="button" class="btn btn-primary-custom w-100 py-2 rounded-pill fw-bold" id="saveLocationBtn" data-bs-dismiss="modal">
-            <i class="fa-solid fa-circle-check me-1"></i> <span data-i18n="btnSaveLocation">অবস্থান প্রয়োগ করুন</span>
-          </button>
         </div>
       </div>
     </div>
@@ -1044,27 +1038,27 @@
   <!-- USER LOGIN & SIGNUP ENFORCEMENT MODAL (MATERIAL DESIGN 3) -->
   <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content modal-content-m3 p-2">
+      <div class="modal-content auth-modal-content">
         
-        <!-- MD3 Header -->
-        <div class="modal-header modal-header-m3 border-0 pb-0 d-flex align-items-center justify-content-between">
-          <div class="d-flex align-items-center gap-2">
-            <div class="rounded-circle bg-primary-subtle p-2 text-primary d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-              <i class="fa-solid fa-user-shield fs-5"></i>
-            </div>
-            <div>
-              <h5 class="modal-title fw-bold text-dark m-0" id="loginModalTitle">অ্যাকাউন্টে প্রবেশ করুন</h5>
-              <small class="text-muted" id="loginModalSubtitle">সেবা গ্রহণ বা প্রদান করতে লগইন অথবা অ্যাকাউন্ট তৈরি করুন</small>
-            </div>
+        <!-- Premium two-tone header -->
+        <div class="auth-hero">
+          <button type="button" class="btn-close btn-close-white auth-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="auth-hero-logo"><i class="fa-solid fa-handshake-angle"></i></div>
+          <div class="auth-hero-brand" data-i18n="appName">লোকাল সেবা</div>
+          <h5 class="modal-title auth-hero-title" id="loginModalTitle" data-i18n="authTitle">স্বাগতম! অ্যাকাউন্টে প্রবেশ করুন</h5>
+          <p class="auth-hero-sub" id="loginModalSubtitle" data-i18n="authSubtitle">সেবা নিতে বা সেবা দিতে লগইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন</p>
+          <div class="auth-trust">
+            <span><i class="fa-solid fa-shield-halved"></i> <span data-i18n="authTrustSecure">নিরাপদ</span></span>
+            <span><i class="fa-solid fa-circle-check"></i> <span data-i18n="authTrustVerified">যাচাইকৃত সেবাদাতা</span></span>
+            <span><i class="fa-solid fa-bolt"></i> <span data-i18n="authTrustFree">সম্পূর্ণ ফ্রি</span></span>
           </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
 
         <!-- MD3 Body -->
         <div class="modal-body p-4 pt-3">
           
           <!-- Mode Switcher Pills (Login vs Create Account) -->
-          <div class="d-flex bg-light p-1 rounded-pill mb-4 border">
+          <div class="auth-switch mb-4">
             <button type="button" class="btn btn-sm w-50 rounded-pill fw-bold btn-primary" id="authModeLoginBtn">
               <i class="fa-solid fa-right-to-bracket me-1"></i> <span data-i18n="btnLogin">লগইন করুন</span>
             </button>
@@ -1125,12 +1119,12 @@
             <div class="d-flex flex-column gap-2">
               <button type="button" class="btn btn-outline-dark w-100 rounded-pill py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 border shadow-sm" id="btnGoogleAuth">
                 <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-                <span>Continue with Google</span>
+                <span data-i18n="btnGoogle">Google দিয়ে চালিয়ে যান</span>
               </button>
 
               <button type="button" class="btn btn-primary w-100 rounded-pill py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 border-0 shadow-sm" style="background-color: #1877F2;" id="btnFacebookAuth">
                 <i class="fa-brands fa-facebook fs-5"></i>
-                <span>Continue with Facebook</span>
+                <span data-i18n="btnFacebook">Facebook দিয়ে চালিয়ে যান</span>
               </button>
             </div>
 
@@ -1173,7 +1167,7 @@
                 <label class="form-label fw-semibold text-dark small mb-1" data-i18n="lblFullName">পূর্ণ নাম</label>
                 <div class="input-group">
                   <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-id-card"></i></span>
-                  <input type="text" class="form-control border-start-0 ps-0" id="signupNameInput" placeholder="যেমন: মোঃ সাব্বির হোসেন" required />
+                  <input type="text" class="form-control border-start-0 ps-0" id="signupNameInput" placeholder="যেমন: মোঃ সাব্বির হোসেন" data-i18n-placeholder="phName" required />
                 </div>
               </div>
 
@@ -1191,7 +1185,7 @@
                 <label class="form-label fw-semibold text-dark small mb-1" data-i18n="lblNewPassword">নতুন পাসওয়ার্ড তৈরি করুন</label>
                 <div class="input-group">
                   <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-lock"></i></span>
-                  <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="signupPasswordInput" placeholder="সর্বনিম্ন ৬ অক্ষর" required />
+                  <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="signupPasswordInput" placeholder="সর্বনিম্ন ৬ অক্ষর" data-i18n-placeholder="phMinPassword" required />
                   <button class="btn btn-light border border-start-0 text-muted" type="button" id="signupPasswordToggleBtn">
                     <i class="fa-solid fa-eye" id="signupPassEyeIcon"></i>
                   </button>
@@ -1222,6 +1216,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
   <!-- Custom App JS -->
-  <script src="/js/app.js"></script>
+  <script src="js/locations.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

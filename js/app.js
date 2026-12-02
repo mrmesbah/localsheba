@@ -6,24 +6,9 @@
 document.addEventListener('DOMContentLoaded', () => {
 
   // --------------------------------------------------------------------------
-  // 1. Official 13 Bhola Sadar Unions Exact Data
+  // 1. Location data lives in js/locations.js (Division > District > Upazila > Area)
   // --------------------------------------------------------------------------
-  const BHOLA_SADAR_UNIONS = [
-    { id: "all", en: "All Unions", bn: "সকল ইউনিয়ন" },
-    { id: "rajapur", en: "Rajapur", bn: "রাজাপুর" },
-    { id: "purba_ilisha", en: "Purba Ilisha", bn: "পূর্ব ইলিশা" },
-    { id: "paschim_ilisha", en: "Paschim Ilisha", bn: "পশ্চিম ইলিশা" },
-    { id: "kachia", en: "Kachia", bn: "কাচিয়া" },
-    { id: "bapta", en: "Bapta", bn: "বাপ্তা" },
-    { id: "dhania", en: "Dhania", bn: "ধনিয়া" },
-    { id: "shibpur", en: "Shibpur", bn: "শিবপুর" },
-    { id: "alinagar", en: "Alinagar", bn: "আলীনগর" },
-    { id: "char_samaiya", en: "Char Samaiya", bn: "চর সামাইয়া" },
-    { id: "velumia", en: "Velumia", bn: "ভেলুমিয়া" },
-    { id: "bheduria", en: "Bheduria", bn: "ভেদুরিয়া" },
-    { id: "uttar_digholdi", en: "Uttar Digholdi", bn: "উত্তর দিঘলদী" },
-    { id: "dakshin_digholdi", en: "Dakshin Digholdi", bn: "দক্ষিণ দিঘলদী" }
-  ];
+  const Loc = window.LocationData;
 
   // --------------------------------------------------------------------------
   // 2. Categories Data (28 Local Service Categories)
@@ -194,8 +179,22 @@ document.addEventListener('DOMContentLoaded', () => {
       searchPlaceholder: 'Search service or provider...',
       categoriesTitle: 'Service Categories',
       seeAll: 'See All →',
+      appName: 'Local Seba',
+      homeHeroTitle: 'All local services, now in your hands.',
       welcomeBannerBadge: 'Welcome to Local Seba',
-      homeHeroSub: 'Connect directly with verified local masons, electricians, plumbers, tutors, doctors, mechanics & more in your union.',
+      homeHeroSub: 'Trusted hands in your area, just one click away.',
+      heroTitleA: 'All local services,',
+      heroTitleB: 'now in your hands',
+      locSearchPlaceholder: 'Type a union or pourashava name...',
+      authTitle: 'Welcome! Sign in to your account',
+      authSubtitle: 'Sign in or create an account to find or offer services',
+      authTrustSecure: 'Secure',
+      authTrustVerified: 'Verified providers',
+      authTrustFree: 'Completely free',
+      btnGoogle: 'Continue with Google',
+      btnFacebook: 'Continue with Facebook',
+      phName: 'e.g. Md. Sabbir Hossain',
+      phMinPassword: 'At least 6 characters',
       findServicesNearYou: '🔍 Find a Service Provider',
       btnAddService: '🛠 Become a Service Provider',
       sectionTopRated: 'Top Rated Providers',
@@ -246,6 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
       optAllCategories: 'All Categories',
       optAllUnions: 'All Unions',
       optAllRatings: 'All Ratings',
+      btnFilter: 'Filter',
       optSortRating: 'Top Rated',
       optSortExp: 'Most Experienced',
       optSortRecent: 'Recently Active',
@@ -276,8 +276,22 @@ document.addEventListener('DOMContentLoaded', () => {
       searchPlaceholder: 'সেবা বা সেবাদাতা খুঁজুন...',
       categoriesTitle: 'ক্যাটাগরিসমূহ',
       seeAll: 'সবগুলো দেখুন →',
-      welcomeBannerBadge: 'ওয়েলকাম টু লোকাল সেবা',
-      homeHeroSub: 'আপনার নিজ ইউনিয়ন ও উপজেলায় যাচাইকৃত রাজমিস্ত্রি, ইলেকট্রিশিয়ান, প্লাম্বার, টিউটর, মেকানিকের সাথে সরাসরি কথা বলুন।',
+      appName: 'লোকাল সেবা',
+      homeHeroTitle: 'সকল লোকাল সেবা এখন হাতের মুঠোয়।',
+      welcomeBannerBadge: 'লোকাল সেবায় স্বাগতম',
+      homeHeroSub: 'আপনার এলাকার বিশ্বস্ত হাত, এক ক্লিকেই।',
+      heroTitleA: 'সকল লোকাল সেবা',
+      heroTitleB: 'এখন হাতের মুঠোয়',
+      locSearchPlaceholder: 'ইউনিয়ন বা পৌরসভার নাম লিখুন...',
+      authTitle: 'স্বাগতম! অ্যাকাউন্টে প্রবেশ করুন',
+      authSubtitle: 'সেবা নিতে বা সেবা দিতে লগইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন',
+      authTrustSecure: 'নিরাপদ',
+      authTrustVerified: 'যাচাইকৃত সেবাদাতা',
+      authTrustFree: 'সম্পূর্ণ ফ্রি',
+      btnGoogle: 'Google দিয়ে চালিয়ে যান',
+      btnFacebook: 'Facebook দিয়ে চালিয়ে যান',
+      phName: 'যেমন: মোঃ সাব্বির হোসেন',
+      phMinPassword: 'সর্বনিম্ন ৬ অক্ষর',
       findServicesNearYou: '🔍 সেবা খুঁজুন',
       btnAddService: '🛠 সেবা প্রদান করুন',
       sectionTopRated: 'শীর্ষ রেটেড সেবাদাতা',
@@ -328,6 +342,7 @@ document.addEventListener('DOMContentLoaded', () => {
       optAllCategories: 'সকল ক্যাটাগরি',
       optAllUnions: 'সকল ইউনিয়ন',
       optAllRatings: 'যেকোনো রেটিং',
+      btnFilter: 'ফিল্টার',
       optSortRating: 'সর্বোচ্চ রেটিং',
       optSortExp: 'সর্বোচ্চ অভিজ্ঞতা',
       optSortRecent: 'সর্বশেষ সক্রিয়',
@@ -423,6 +438,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    // Page title and <html lang> follow the language
+    document.title = `${dict.appName} - ${dict.homeHeroTitle}`;
+    document.documentElement.lang = lang;
+
     // Re-render location title in header
     updateHeaderLocationDisplay();
 
@@ -457,65 +476,154 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateHeaderLocationDisplay() {
     const headerTitleEl = document.getElementById('headerLocTitle');
     const nearYouBadgeEl = document.getElementById('nearYouUnionBadge');
-    
     if (!headerTitleEl) return;
-
-    if (selectedUnionId === 'all') {
-      headerTitleEl.textContent = currentLang === 'bn' ? 'ভোলা সদর (সকল ইউনিয়ন)' : 'Bhola Sadar (All Unions)';
-      if (nearYouBadgeEl) nearYouBadgeEl.textContent = currentLang === 'bn' ? '(সকল ইউনিয়ন)' : '(All Unions)';
-    } else {
-      const unionObj = BHOLA_SADAR_UNIONS.find(u => u.id === selectedUnionId);
-      if (unionObj) {
-        const uName = currentLang === 'bn' ? unionObj.bn + ' ইউনিয়ন' : unionObj.en + ' Union';
-        headerTitleEl.textContent = uName;
-        if (nearYouBadgeEl) nearYouBadgeEl.textContent = `(${uName})`;
-      }
-    }
+    const label = Loc.selectionLabel(selectedUnionId, currentLang);
+    headerTitleEl.textContent = label;
+    headerTitleEl.title = label;
+    if (nearYouBadgeEl) nearYouBadgeEl.textContent = `(${label})`;
   }
 
-  function renderLocationModalUnions() {
-    const container = document.getElementById('locationUnionsList');
-    if (!container) return;
+  // Location picker: Division > District > Upazila/Thana > Area, plus search
+  const pickerState = { divisionId: null, districtId: null, upazilaId: null, query: '' };
 
-    container.innerHTML = BHOLA_SADAR_UNIONS.map((union) => {
-      const isSelected = union.id === selectedUnionId;
-      const unionName = currentLang === 'bn' ? union.bn : union.en;
-      return `
-        <div class="union-item-option ${isSelected ? 'selected' : ''}" data-union-id="${union.id}">
-          <div class="d-flex align-items-center gap-2">
-            <i class="fa-solid fa-location-dot ${isSelected ? 'text-primary' : 'text-muted'}"></i>
-            <span>${unionName}</span>
-          </div>
-          <div class="radio-dot"></div>
-        </div>
-      `;
-    }).join('');
+  function L(obj) { return obj[currentLang] || obj.bn; }
 
-    // Event listeners on union items
-    container.querySelectorAll('.union-item-option').forEach((item) => {
+  function pickerItemHTML({ value, label, sub, icon, selected, disabled, drill }) {
+    return `
+      <button type="button" class="loc-pick-item ${selected ? 'selected' : ''}" ${disabled ? 'disabled' : ''}
+        data-value="${value}" ${drill ? 'data-drill="1"' : ''}>
+        <span class="loc-pick-icon"><i class="${icon}"></i></span>
+        <span class="loc-pick-text">
+          <span class="loc-pick-label">${label}</span>
+          ${sub ? `<span class="loc-pick-sub">${sub}</span>` : ''}
+        </span>
+        ${disabled ? `<span class="loc-pick-soon">${currentLang === 'bn' ? 'শীঘ্রই আসছে' : 'Coming soon'}</span>`
+          : drill ? '<i class="fa-solid fa-chevron-right loc-pick-arrow"></i>'
+          : '<span class="radio-dot"></span>'}
+      </button>`;
+  }
+
+  function renderLocationPicker() {
+    const list = document.getElementById('locationUnionsList');
+    const crumbs = document.getElementById('locationBreadcrumb');
+    if (!list) return;
+    const bn = currentLang === 'bn';
+    const tree = Loc.tree;
+    const unionWord = bn ? 'ইউনিয়ন' : 'Union';
+    const areaIcon = a => a.type === 'pourashava' ? 'fa-solid fa-city' : 'fa-solid fa-tree';
+    const areaSub = a => a.type === 'pourashava' ? (bn ? 'পৌরসভা (শহর এলাকা)' : 'Pourashava (town)') : unionWord;
+    let html = '';
+
+    // Search across all areas
+    const q = pickerState.query.trim().toLowerCase();
+    if (q) {
+      const hits = Loc.allAreas().filter(({ area, district }) => district.active &&
+        (area.bn.includes(q) || area.en.toLowerCase().includes(q)));
+      html = hits.length ? hits.map(({ area, upazila, district }) => pickerItemHTML({
+        value: area.id, label: L(area), sub: `${areaSub(area)} • ${L(upazila)}, ${L(district)}`,
+        icon: areaIcon(area), selected: Loc.normalizeId(selectedUnionId) === area.id
+      })).join('') : `<div class="text-center text-muted py-4">${bn ? 'কোনো এলাকা পাওয়া যায়নি' : 'No area found'}</div>`;
+      list.innerHTML = html;
+      if (crumbs) crumbs.innerHTML = '';
+      bindPickerItems();
+      return;
+    }
+
+    // Auto-step into the only active division / district
+    const activeDivisions = tree.filter(d => d.active);
+    if (!pickerState.divisionId && activeDivisions.length === 1 && tree.length === 1) pickerState.divisionId = activeDivisions[0].id;
+    const division = tree.find(d => d.id === pickerState.divisionId);
+    if (division && !pickerState.districtId && division.districts.length === 1 && division.districts[0].active) {
+      pickerState.districtId = division.districts[0].id;
+    }
+    const district = division?.districts.find(d => d.id === pickerState.districtId);
+    const upazila = district?.upazilas.find(x => x.id === pickerState.upazilaId);
+
+    // Breadcrumb
+    const steps = [{ level: 'root', label: bn ? 'বিভাগ' : 'Divisions' }];
+    if (division) steps.push({ level: 'division', label: L(division) });
+    if (district) steps.push({ level: 'district', label: L(district) });
+    if (upazila) steps.push({ level: 'upazila', label: L(upazila) });
+    if (crumbs) {
+      crumbs.innerHTML = steps.map((st, i) => i === steps.length - 1
+        ? `<span class="loc-crumb current">${st.label}</span>`
+        : `<button type="button" class="loc-crumb" data-level="${st.level}">${st.label}</button><i class="fa-solid fa-chevron-right loc-crumb-sep"></i>`).join('');
+      crumbs.querySelectorAll('button.loc-crumb').forEach(b => b.addEventListener('click', () => {
+        const lvl = b.getAttribute('data-level');
+        if (lvl === 'root') Object.assign(pickerState, { divisionId: null, districtId: null, upazilaId: null });
+        if (lvl === 'division') Object.assign(pickerState, { districtId: null, upazilaId: null });
+        if (lvl === 'district') pickerState.upazilaId = null;
+        pickerState.forceList = true;
+        renderLocationPicker();
+      }));
+    }
+
+    if (!division) {
+      html = tree.map(d => pickerItemHTML({ value: 'div:' + d.id, label: L(d), sub: bn ? 'বিভাগ' : 'Division', icon: 'fa-solid fa-map', disabled: !d.active, drill: true })).join('');
+    } else if (!district) {
+      html = division.districts.map(d => pickerItemHTML({ value: 'dist:' + d.id, label: L(d), sub: bn ? 'জেলা' : 'District', icon: 'fa-solid fa-map-location-dot', disabled: !d.active, drill: true })).join('');
+    } else if (!upazila) {
+      html = pickerItemHTML({ value: 'all', label: bn ? `সমগ্র ${district.bn} জেলা` : `All of ${district.en} District`, icon: 'fa-solid fa-globe', selected: selectedUnionId === 'all' });
+      html += district.upazilas.map(x => pickerItemHTML({
+        value: 'upzdrill:' + x.id, label: L(x),
+        sub: `${bn ? 'উপজেলা' : 'Upazila'} • ${x.areas.length} ${bn ? 'এলাকা' : 'areas'}${x.thanas ? ` • ${x.thanas.length} ${bn ? 'থানা' : 'thanas'}` : ''}`,
+        icon: 'fa-solid fa-building-columns', drill: true
+      })).join('');
+    } else {
+      html = pickerItemHTML({ value: 'upz:' + upazila.id, label: bn ? `সমগ্র ${upazila.bn} উপজেলা` : `All of ${upazila.en} Upazila`, icon: 'fa-solid fa-globe', selected: selectedUnionId === 'upz:' + upazila.id });
+      const groups = upazila.thanas ? upazila.thanas.map(t => ({ title: L(t), areas: upazila.areas.filter(a => a.thana === t.id) })) : [{ title: null, areas: upazila.areas }];
+      html += groups.map(g => `${g.title ? `<div class="loc-pick-group">${g.title}</div>` : ''}` + g.areas.map(a => pickerItemHTML({
+        value: a.id, label: L(a), sub: areaSub(a), icon: areaIcon(a), selected: Loc.normalizeId(selectedUnionId) === a.id
+      })).join('')).join('');
+    }
+    list.innerHTML = html;
+    bindPickerItems();
+  }
+
+  function bindPickerItems() {
+    const list = document.getElementById('locationUnionsList');
+    list.querySelectorAll('.loc-pick-item:not([disabled])').forEach(item => {
       item.addEventListener('click', () => {
-        const uId = item.getAttribute('data-union-id');
-        selectedUnionId = uId;
-        localStorage.setItem('loc_sheba_union', uId);
-        
-        // Highlight selection
-        container.querySelectorAll('.union-item-option').forEach(el => el.classList.remove('selected'));
-        item.classList.add('selected');
-
-        updateHeaderLocationDisplay();
-        renderHomeProviderGrids();
-        if (activeCategoryId) {
-          renderCategoryListView(activeCategoryId);
-        }
+        const v = item.getAttribute('data-value');
+        if (v.startsWith('div:')) { pickerState.divisionId = v.slice(4); renderLocationPicker(); return; }
+        if (v.startsWith('dist:')) { pickerState.districtId = v.slice(5); renderLocationPicker(); return; }
+        if (v.startsWith('upzdrill:')) { pickerState.upazilaId = v.slice(9); renderLocationPicker(); list.scrollTop = 0; return; }
+        applyLocationSelection(v);
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('locationModal')).hide();
       });
     });
   }
 
-  // Header location click -> open modal
+  function applyLocationSelection(value) {
+    selectedUnionId = value;
+    localStorage.setItem('loc_sheba_union', value);
+    updateHeaderLocationDisplay();
+    renderHomeProviderGrids();
+    if (activeCategoryId) renderCategoryListView();
+  }
+
+  // Keep old name used elsewhere
+  function renderLocationModalUnions() { renderLocationPicker(); }
+
+  document.getElementById('locationSearchInput')?.addEventListener('input', (e) => {
+    pickerState.query = e.target.value;
+    renderLocationPicker();
+  });
+
+  // Header location click -> open modal at the current selection's upazila
   document.getElementById('headerLocationBtn')?.addEventListener('click', () => {
-    renderLocationModalUnions();
-    const locModal = new bootstrap.Modal(document.getElementById('locationModal'));
-    locModal.show();
+    const info = Loc.getArea(selectedUnionId) || (selectedUnionId.startsWith('upz:') ? Loc.getUpazila(selectedUnionId.slice(4)) : null);
+    Object.assign(pickerState, {
+      divisionId: info ? info.division.id : null,
+      districtId: info ? info.district.id : null,
+      upazilaId: info && info.upazila ? info.upazila.id : null,
+      query: ''
+    });
+    if (selectedUnionId.startsWith('upz:')) pickerState.upazilaId = null;
+    const search = document.getElementById('locationSearchInput');
+    if (search) search.value = '';
+    renderLocationPicker();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('locationModal')).show();
   });
 
   // --------------------------------------------------------------------------
@@ -596,7 +704,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function createProviderCardHTML(provider) {
     const isSaved = savedProviderIds.includes(provider.id);
     const catName = typeof provider.categoryName === 'object' ? (provider.categoryName[currentLang] || provider.categoryName.bn || provider.categoryName.en) : provider.categoryName;
-    const unionName = typeof provider.unionName === 'object' ? (provider.unionName[currentLang] || provider.unionName.bn || provider.unionName.en) : provider.unionName;
+    const unionName = Loc.areaLabel(provider.unionId, currentLang) || (typeof provider.unionName === 'object' ? (provider.unionName[currentLang] || provider.unionName.bn || provider.unionName.en) : provider.unionName);
     const expText = typeof provider.experience === 'object' ? (provider.experience[currentLang] || provider.experience.bn || provider.experience.en) : provider.experience;
     const bioText = typeof provider.bio === 'object' ? (provider.bio[currentLang] || provider.bio.bn || provider.bio.en) : provider.bio;
 
@@ -669,7 +777,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Filter by Union location if selected
     if (selectedUnionId !== 'all') {
-      filteredList = providersData.filter(p => p.unionId === selectedUnionId);
+      filteredList = providersData.filter(p => Loc.matches(selectedUnionId, p.unionId));
     }
 
     // Top Rated Grid
@@ -783,7 +891,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('callModalCategory').textContent = cat;
         document.getElementById('callModalDialBtn').setAttribute('href', `tel:${phone}`);
 
-        const callModal = new bootstrap.Modal(document.getElementById('callModal'));
+        const callModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('callModal'));
         callModal.show();
       });
     });
@@ -835,33 +943,206 @@ document.addEventListener('DOMContentLoaded', () => {
   // --------------------------------------------------------------------------
   // 11. Category List View (Providers in a category)
   // --------------------------------------------------------------------------
+  // Provider list view state (shared by category pages, "See All" and the filter modal)
+  const listState = {
+    preset: null,        // null | 'top_rated' | 'boosted'
+    categoryId: 'all',
+    minRating: 0,
+    verifiedOnly: false,
+    boostedOnly: false,
+    sort: 'rating'
+  };
+
   function openCategoryView(categoryId) {
+    Object.assign(listState, { preset: null, categoryId, minRating: 0, verifiedOnly: false, boostedOnly: false });
     activeCategoryId = categoryId;
-    renderCategoryListView(categoryId);
+    renderCategoryListView();
     switchTab('category-list-view');
   }
 
-  function renderCategoryListView(categoryId) {
-    const catObj = CATEGORIES.find(c => c.id === categoryId);
-    if (!catObj) return;
+  // "See All" links on the home page (Top Rated / Boosted sections)
+  function openPresetListView(preset) {
+    Object.assign(listState, {
+      preset,
+      categoryId: 'all',
+      minRating: 0,
+      verifiedOnly: false,
+      boostedOnly: preset === 'boosted',
+      sort: 'rating'
+    });
+    activeCategoryId = 'all';
+    renderCategoryListView();
+    switchTab('category-list-view');
+  }
 
-    const catName = currentLang === 'bn' ? catObj.bn : catObj.en;
-    document.getElementById('catListTitle').textContent = catName;
+  // Convert Bengali digits to English and read the first number in a string
+  function firstNumber(text) {
+    const bnDigits = '০১২৩৪৫৬৭৮৯';
+    const normalized = String(text || '').replace(/[০-৯]/g, d => bnDigits.indexOf(d));
+    const m = normalized.match(/\d+(\.\d+)?/);
+    return m ? parseFloat(m[0]) : 0;
+  }
 
-    let catProvs = providersData.filter(p => p.categoryId === categoryId);
+  function experienceYears(provider) {
+    const exp = provider.experience;
+    return firstNumber(typeof exp === 'object' ? (exp.en || exp.bn) : exp);
+  }
 
-    if (selectedUnionId !== 'all') {
-      catProvs = catProvs.filter(p => p.unionId === selectedUnionId);
+  // Minutes since last active ("Just now", "10 mins ago", "1 hour ago")
+  function minutesSinceActive(provider) {
+    const t = String(provider.lastActive || '').toLowerCase();
+    if (!t) return Number.MAX_SAFE_INTEGER;
+    if (t.includes('just')) return 0;
+    const n = firstNumber(t);
+    if (t.includes('hour')) return n * 60;
+    if (t.includes('day')) return n * 1440;
+    return n;
+  }
+
+  function getFilteredProviders() {
+    let list = [...providersData];
+    if (listState.categoryId !== 'all') list = list.filter(p => p.categoryId === listState.categoryId);
+    if (selectedUnionId !== 'all') list = list.filter(p => Loc.matches(selectedUnionId, p.unionId));
+    if (listState.minRating > 0) list = list.filter(p => Number(p.rating) >= listState.minRating);
+    if (listState.verifiedOnly) list = list.filter(p => p.verified);
+    if (listState.boostedOnly) list = list.filter(p => p.boosted);
+
+    if (listState.sort === 'experience') {
+      list.sort((a, b) => experienceYears(b) - experienceYears(a));
+    } else if (listState.sort === 'recent') {
+      list.sort((a, b) => minutesSinceActive(a) - minutesSinceActive(b));
+    } else {
+      list.sort((a, b) => Number(b.rating) - Number(a.rating));
+    }
+    return list;
+  }
+
+  function getListTitle() {
+    if (listState.categoryId !== 'all') {
+      const catObj = CATEGORIES.find(c => c.id === listState.categoryId);
+      if (catObj) return currentLang === 'bn' ? catObj.bn : catObj.en;
+    }
+    if (listState.preset === 'top_rated') return currentLang === 'bn' ? 'শীর্ষ রেটেড সেবাদাতা' : 'Top Rated Providers';
+    if (listState.preset === 'boosted') return currentLang === 'bn' ? 'প্রো সেবাদাতা' : 'Pro Providers';
+    return currentLang === 'bn' ? 'সকল সেবাদাতা' : 'All Providers';
+  }
+
+  function getActiveFilterCount() {
+    let n = 0;
+    if (listState.minRating > 0) n++;
+    if (listState.verifiedOnly) n++;
+    if (listState.boostedOnly && listState.preset !== 'boosted') n++;
+    return n;
+  }
+
+  function renderCategoryListView() {
+    const list = getFilteredProviders();
+
+    document.getElementById('catListTitle').textContent = getListTitle();
+
+    const unionName = Loc.selectionLabel(selectedUnionId, currentLang);
+    const unionText = document.getElementById('catListUnionText');
+    if (unionText) unionText.textContent = unionName;
+
+    const subtitle = document.getElementById('catListSubtitle');
+    if (subtitle) {
+      subtitle.textContent = currentLang === 'bn'
+        ? `${list.length} জন সেবাদাতা উপলব্ধ`
+        : `${list.length} providers available`;
     }
 
-    document.getElementById('catListCountText').textContent = catProvs.length;
+    document.getElementById('catListCountText').textContent = list.length;
+
+    const sortSelect = document.getElementById('catListSortSelect');
+    if (sortSelect) sortSelect.value = listState.sort;
+
+    const filterBadge = document.getElementById('catListFilterCount');
+    if (filterBadge) {
+      const n = getActiveFilterCount();
+      filterBadge.textContent = n;
+      filterBadge.classList.toggle('d-none', n === 0);
+    }
 
     const grid = document.getElementById('categoryProvidersGrid');
     if (grid) {
-      grid.innerHTML = catProvs.length ? catProvs.map(createProviderCardHTML).join('') : getEmptyProvidersHTML();
+      grid.innerHTML = list.length ? list.map(createProviderCardHTML).join('') : getEmptyProvidersHTML();
       attachCardActionListeners();
     }
   }
+
+  // Sort dropdown on the list view
+  document.getElementById('catListSortSelect')?.addEventListener('change', (e) => {
+    listState.sort = e.target.value;
+    renderCategoryListView();
+  });
+
+  // Union chip on the list view opens the location picker
+  document.getElementById('activeUnionChip')?.addEventListener('click', () => {
+    document.getElementById('headerLocationBtn')?.click();
+  });
+
+  // Home "See All" links
+  document.querySelectorAll('.filter-trigger-section').forEach(link => {
+    link.setAttribute('role', 'button');
+    link.setAttribute('tabindex', '0');
+    link.addEventListener('click', () => openPresetListView(link.getAttribute('data-filter')));
+  });
+
+  // Filter modal
+  function populateFilterModal() {
+    const catSelect = document.getElementById('filterCategorySelect');
+    const unionSelect = document.getElementById('filterUnionSelect');
+    if (catSelect) {
+      catSelect.innerHTML = `<option value="all">${currentLang === 'bn' ? 'সকল ক্যাটাগরি' : 'All Categories'}</option>` +
+        CATEGORIES.map(c => `<option value="${c.id}">${currentLang === 'bn' ? c.bn : c.en}</option>`).join('');
+      catSelect.value = listState.categoryId;
+    }
+    if (unionSelect) {
+      const bnL = currentLang === 'bn';
+      unionSelect.innerHTML = `<option value="all">${Loc.selectionLabel('all', currentLang)}</option>` +
+        Loc.tree.map(dv => dv.districts.filter(d => d.active).map(d => d.upazilas.map(x => `
+          <optgroup label="${x[currentLang] || x.bn}">
+            <option value="upz:${x.id}">${bnL ? 'সমগ্র ' + x.bn + ' উপজেলা' : 'All of ' + x.en}</option>
+            ${x.areas.map(a => `<option value="${a.id}">${a[currentLang] || a.bn}</option>`).join('')}
+          </optgroup>`).join('')).join('')).join('');
+      unionSelect.value = Loc.normalizeId(selectedUnionId);
+    }
+    const ratingSelect = document.getElementById('filterRatingSelect');
+    if (ratingSelect) ratingSelect.value = listState.minRating ? listState.minRating.toFixed(1) : '0';
+    const verified = document.getElementById('filterVerifiedOnly');
+    if (verified) verified.checked = listState.verifiedOnly;
+    const boosted = document.getElementById('filterBoostedOnly');
+    if (boosted) boosted.checked = listState.boostedOnly;
+  }
+
+  function openFilterModal() {
+    populateFilterModal();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('filterModal')).show();
+  }
+
+  document.getElementById('catListFilterBtn')?.addEventListener('click', openFilterModal);
+
+  document.getElementById('filterForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    listState.categoryId = document.getElementById('filterCategorySelect')?.value || 'all';
+    listState.minRating = parseFloat(document.getElementById('filterRatingSelect')?.value || '0') || 0;
+    listState.verifiedOnly = !!document.getElementById('filterVerifiedOnly')?.checked;
+    listState.boostedOnly = !!document.getElementById('filterBoostedOnly')?.checked;
+    if (listState.preset === 'boosted' && !listState.boostedOnly) listState.preset = null;
+
+    const newUnion = document.getElementById('filterUnionSelect')?.value || 'all';
+    if (newUnion !== selectedUnionId) applyLocationSelection(newUnion);
+
+    activeCategoryId = listState.categoryId;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('filterModal')).hide();
+    renderCategoryListView();
+    switchTab('category-list-view');
+  });
+
+  document.getElementById('resetFilterBtn')?.addEventListener('click', () => {
+    Object.assign(listState, { minRating: 0, verifiedOnly: false, boostedOnly: listState.preset === 'boosted' });
+    populateFilterModal();
+  });
 
   document.getElementById('catListBackBtn')?.addEventListener('click', () => {
     switchTab('categories');
@@ -897,6 +1178,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  // Header logo uses onclick="switchTab('home')", so expose it globally
+  window.switchTab = switchTab;
 
   // Bottom Navigation buttons click listeners
   document.querySelectorAll('.bottom-nav-item').forEach(item => {
@@ -1191,19 +1475,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const phoneEl = document.getElementById('custProfilePhone');
     if (phoneEl) phoneEl.textContent = customerProfileState.phone;
 
-    const unionObj = BHOLA_SADAR_UNIONS.find(u => u.id === customerProfileState.unionId);
-    const unionName = unionObj ? ((unionObj[currentLang] || unionObj.bn) + (currentLang === 'bn' ? ' ইউনিয়ন, ভোলা সদর' : ' Union, Bhola Sadar')) : 'বাপ্তা ইউনিয়ন, ভোলা সদর';
+    const unionName = Loc.areaLabel(customerProfileState.unionId, currentLang) || Loc.areaLabel('bapta', currentLang);
     const unionEl = document.getElementById('custProfileUnion');
     if (unionEl) unionEl.textContent = unionName;
 
     // Populate Customer Edit Union Select
     const custUnionSelect = document.getElementById('custEditUnionSelect');
     if (custUnionSelect) {
-      custUnionSelect.innerHTML = BHOLA_SADAR_UNIONS.filter(u => u.id !== 'all').map(u => `
-        <option value="${u.id}" ${u.id === customerProfileState.unionId ? 'selected' : ''}>
-          ${u[currentLang] || u.bn} (${u.en})
-        </option>
-      `).join('');
+      custUnionSelect.innerHTML = Loc.optionsHTML(customerProfileState.unionId, currentLang);
     }
 
     // Toggle Customer Edit Form
@@ -1343,8 +1622,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const catDisplay = document.getElementById('provProfileCategoryDisplay');
     if (catDisplay) catDisplay.innerHTML = `<i class="fa-solid fa-screwdriver-wrench text-primary flex-shrink-0 me-1"></i> <span>${catName}</span>`;
 
-    const unionObj = BHOLA_SADAR_UNIONS.find(u => u.id === providerProfileState.unionId);
-    const unionName = unionObj ? ((unionObj[currentLang] || unionObj.bn) + (currentLang === 'bn' ? ' ইউনিয়ন, ভোলা সদর' : ' Union, Bhola Sadar')) : 'বাপ্তা ইউনিয়ন, ভোলা সদর';
+    const unionName = Loc.areaLabel(providerProfileState.unionId, currentLang) || Loc.areaLabel('bapta', currentLang);
     const areaDisplay = document.getElementById('provProfileAreaDisplay');
     if (areaDisplay) areaDisplay.textContent = unionName;
 
@@ -1379,11 +1657,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const unionSelect = document.getElementById('provEditUnion');
     if (unionSelect) {
-      unionSelect.innerHTML = BHOLA_SADAR_UNIONS.filter(u => u.id !== 'all').map(u => `
-        <option value="${u.id}" ${u.id === providerProfileState.unionId ? 'selected' : ''}>
-          ${u[currentLang] || u.bn} (${u.en})
-        </option>
-      `).join('');
+      unionSelect.innerHTML = Loc.optionsHTML(providerProfileState.unionId, currentLang);
     }
 
     // Sync Edit Form Inputs
@@ -1449,7 +1723,7 @@ document.addEventListener('DOMContentLoaded', () => {
             categoryId: providerProfileState.categoryId,
             categoryName: { en: providerProfileState.profession, bn: providerProfileState.profession },
             unionId: providerProfileState.unionId,
-            unionName: { en: providerProfileState.unionId, bn: providerProfileState.unionId },
+            unionName: { en: Loc.areaLabel(providerProfileState.unionId, 'en'), bn: Loc.areaLabel(providerProfileState.unionId, 'bn') },
             experience: { en: providerProfileState.experience, bn: providerProfileState.experience },
             rating: 5.0,
             reviewsCount: 1,
@@ -1464,6 +1738,7 @@ document.addEventListener('DOMContentLoaded', () => {
           myProvObj.avatar = providerProfileState.photo;
           myProvObj.categoryId = providerProfileState.categoryId;
           myProvObj.unionId = providerProfileState.unionId;
+          myProvObj.unionName = { en: Loc.areaLabel(providerProfileState.unionId, 'en'), bn: Loc.areaLabel(providerProfileState.unionId, 'bn') };
           myProvObj.boosted = providerProfileState.boosted;
         }
         localStorage.setItem('loc_sheba_providers', JSON.stringify(providersData));
@@ -1650,9 +1925,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (unionSelect) {
-      unionSelect.innerHTML = BHOLA_SADAR_UNIONS.filter(u => u.id !== 'all').map(u => `
-        <option value="${u.id}">${currentLang === 'bn' ? u.bn + ' ইউনিয়ন' : u.en + ' Union'}</option>
-      `).join('');
+      unionSelect.innerHTML = Loc.optionsHTML(null, currentLang);
     }
   }
 
@@ -1669,7 +1942,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const isBoosted = document.getElementById('addProvBoostCheck').checked;
 
     const catObj = CATEGORIES.find(c => c.id === categoryId);
-    const unionObj = BHOLA_SADAR_UNIONS.find(u => u.id === unionId);
 
     const newProvider = {
       id: `prov_${Date.now()}`,
@@ -1678,7 +1950,7 @@ document.addEventListener('DOMContentLoaded', () => {
       categoryId: categoryId,
       categoryName: { en: catObj.en, bn: catObj.bn },
       unionId: unionId,
-      unionName: { en: unionObj.en + ' Union', bn: unionObj.bn + ' ইউনিয়ন' },
+      unionName: { en: Loc.areaLabel(unionId, 'en'), bn: Loc.areaLabel(unionId, 'bn') },
       experience: { en: exp, bn: exp },
       rating: 5.0,
       reviewsCount: 1,
@@ -2248,3 +2520,10 @@ document.addEventListener('DOMContentLoaded', () => {
   renderProfileView();
 
 });
+
+// Register the service worker so the app works as an installable PWA (offline cache)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service worker registration failed:', err));
+  });
+}
