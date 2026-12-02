@@ -246,6 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
       optAllCategories: 'All Categories',
       optAllUnions: 'All Unions',
       optAllRatings: 'All Ratings',
+      btnFilter: 'Filter',
       optSortRating: 'Top Rated',
       optSortExp: 'Most Experienced',
       optSortRecent: 'Recently Active',
@@ -328,6 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
       optAllCategories: 'সকল ক্যাটাগরি',
       optAllUnions: 'সকল ইউনিয়ন',
       optAllRatings: 'যেকোনো রেটিং',
+      btnFilter: 'ফিল্টার',
       optSortRating: 'সর্বোচ্চ রেটিং',
       optSortExp: 'সর্বোচ্চ অভিজ্ঞতা',
       optSortRecent: 'সর্বশেষ সক্রিয়',
@@ -514,7 +516,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Header location click -> open modal
   document.getElementById('headerLocationBtn')?.addEventListener('click', () => {
     renderLocationModalUnions();
-    const locModal = new bootstrap.Modal(document.getElementById('locationModal'));
+    const locModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('locationModal'));
     locModal.show();
   });
 
@@ -783,7 +785,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('callModalCategory').textContent = cat;
         document.getElementById('callModalDialBtn').setAttribute('href', `tel:${phone}`);
 
-        const callModal = new bootstrap.Modal(document.getElementById('callModal'));
+        const callModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('callModal'));
         callModal.show();
       });
     });
@@ -835,33 +837,206 @@ document.addEventListener('DOMContentLoaded', () => {
   // --------------------------------------------------------------------------
   // 11. Category List View (Providers in a category)
   // --------------------------------------------------------------------------
+  // Provider list view state (shared by category pages, "See All" and the filter modal)
+  const listState = {
+    preset: null,        // null | 'top_rated' | 'boosted'
+    categoryId: 'all',
+    minRating: 0,
+    verifiedOnly: false,
+    boostedOnly: false,
+    sort: 'rating'
+  };
+
   function openCategoryView(categoryId) {
+    Object.assign(listState, { preset: null, categoryId, minRating: 0, verifiedOnly: false, boostedOnly: false });
     activeCategoryId = categoryId;
-    renderCategoryListView(categoryId);
+    renderCategoryListView();
     switchTab('category-list-view');
   }
 
-  function renderCategoryListView(categoryId) {
-    const catObj = CATEGORIES.find(c => c.id === categoryId);
-    if (!catObj) return;
+  // "See All" links on the home page (Top Rated / Boosted sections)
+  function openPresetListView(preset) {
+    Object.assign(listState, {
+      preset,
+      categoryId: 'all',
+      minRating: 0,
+      verifiedOnly: false,
+      boostedOnly: preset === 'boosted',
+      sort: 'rating'
+    });
+    activeCategoryId = 'all';
+    renderCategoryListView();
+    switchTab('category-list-view');
+  }
 
-    const catName = currentLang === 'bn' ? catObj.bn : catObj.en;
-    document.getElementById('catListTitle').textContent = catName;
+  // Convert Bengali digits to English and read the first number in a string
+  function firstNumber(text) {
+    const bnDigits = '০১২৩৪৫৬৭৮৯';
+    const normalized = String(text || '').replace(/[০-৯]/g, d => bnDigits.indexOf(d));
+    const m = normalized.match(/\d+(\.\d+)?/);
+    return m ? parseFloat(m[0]) : 0;
+  }
 
-    let catProvs = providersData.filter(p => p.categoryId === categoryId);
+  function experienceYears(provider) {
+    const exp = provider.experience;
+    return firstNumber(typeof exp === 'object' ? (exp.en || exp.bn) : exp);
+  }
 
-    if (selectedUnionId !== 'all') {
-      catProvs = catProvs.filter(p => p.unionId === selectedUnionId);
+  // Minutes since last active ("Just now", "10 mins ago", "1 hour ago")
+  function minutesSinceActive(provider) {
+    const t = String(provider.lastActive || '').toLowerCase();
+    if (!t) return Number.MAX_SAFE_INTEGER;
+    if (t.includes('just')) return 0;
+    const n = firstNumber(t);
+    if (t.includes('hour')) return n * 60;
+    if (t.includes('day')) return n * 1440;
+    return n;
+  }
+
+  function getFilteredProviders() {
+    let list = [...providersData];
+    if (listState.categoryId !== 'all') list = list.filter(p => p.categoryId === listState.categoryId);
+    if (selectedUnionId !== 'all') list = list.filter(p => p.unionId === selectedUnionId);
+    if (listState.minRating > 0) list = list.filter(p => Number(p.rating) >= listState.minRating);
+    if (listState.verifiedOnly) list = list.filter(p => p.verified);
+    if (listState.boostedOnly) list = list.filter(p => p.boosted);
+
+    if (listState.sort === 'experience') {
+      list.sort((a, b) => experienceYears(b) - experienceYears(a));
+    } else if (listState.sort === 'recent') {
+      list.sort((a, b) => minutesSinceActive(a) - minutesSinceActive(b));
+    } else {
+      list.sort((a, b) => Number(b.rating) - Number(a.rating));
+    }
+    return list;
+  }
+
+  function getListTitle() {
+    if (listState.categoryId !== 'all') {
+      const catObj = CATEGORIES.find(c => c.id === listState.categoryId);
+      if (catObj) return currentLang === 'bn' ? catObj.bn : catObj.en;
+    }
+    if (listState.preset === 'top_rated') return currentLang === 'bn' ? 'শীর্ষ রেটেড সেবাদাতা' : 'Top Rated Providers';
+    if (listState.preset === 'boosted') return currentLang === 'bn' ? 'প্রো সেবাদাতা' : 'Pro Providers';
+    return currentLang === 'bn' ? 'সকল সেবাদাতা' : 'All Providers';
+  }
+
+  function getActiveFilterCount() {
+    let n = 0;
+    if (listState.minRating > 0) n++;
+    if (listState.verifiedOnly) n++;
+    if (listState.boostedOnly && listState.preset !== 'boosted') n++;
+    return n;
+  }
+
+  function renderCategoryListView() {
+    const list = getFilteredProviders();
+
+    document.getElementById('catListTitle').textContent = getListTitle();
+
+    const unionObj = BHOLA_SADAR_UNIONS.find(u => u.id === selectedUnionId) || BHOLA_SADAR_UNIONS[0];
+    const unionName = currentLang === 'bn' ? unionObj.bn : unionObj.en;
+    const unionText = document.getElementById('catListUnionText');
+    if (unionText) unionText.textContent = unionName;
+
+    const subtitle = document.getElementById('catListSubtitle');
+    if (subtitle) {
+      subtitle.textContent = currentLang === 'bn'
+        ? `ভোলা সদর • ${list.length} জন সেবাদাতা উপলব্ধ`
+        : `Bhola Sadar • ${list.length} providers available`;
     }
 
-    document.getElementById('catListCountText').textContent = catProvs.length;
+    document.getElementById('catListCountText').textContent = list.length;
+
+    const sortSelect = document.getElementById('catListSortSelect');
+    if (sortSelect) sortSelect.value = listState.sort;
+
+    const filterBadge = document.getElementById('catListFilterCount');
+    if (filterBadge) {
+      const n = getActiveFilterCount();
+      filterBadge.textContent = n;
+      filterBadge.classList.toggle('d-none', n === 0);
+    }
 
     const grid = document.getElementById('categoryProvidersGrid');
     if (grid) {
-      grid.innerHTML = catProvs.length ? catProvs.map(createProviderCardHTML).join('') : getEmptyProvidersHTML();
+      grid.innerHTML = list.length ? list.map(createProviderCardHTML).join('') : getEmptyProvidersHTML();
       attachCardActionListeners();
     }
   }
+
+  // Sort dropdown on the list view
+  document.getElementById('catListSortSelect')?.addEventListener('change', (e) => {
+    listState.sort = e.target.value;
+    renderCategoryListView();
+  });
+
+  // Union chip on the list view opens the location picker
+  document.getElementById('activeUnionChip')?.addEventListener('click', () => {
+    document.getElementById('headerLocationBtn')?.click();
+  });
+
+  // Home "See All" links
+  document.querySelectorAll('.filter-trigger-section').forEach(link => {
+    link.setAttribute('role', 'button');
+    link.setAttribute('tabindex', '0');
+    link.addEventListener('click', () => openPresetListView(link.getAttribute('data-filter')));
+  });
+
+  // Filter modal
+  function populateFilterModal() {
+    const catSelect = document.getElementById('filterCategorySelect');
+    const unionSelect = document.getElementById('filterUnionSelect');
+    if (catSelect) {
+      catSelect.innerHTML = `<option value="all">${currentLang === 'bn' ? 'সকল ক্যাটাগরি' : 'All Categories'}</option>` +
+        CATEGORIES.map(c => `<option value="${c.id}">${currentLang === 'bn' ? c.bn : c.en}</option>`).join('');
+      catSelect.value = listState.categoryId;
+    }
+    if (unionSelect) {
+      unionSelect.innerHTML = BHOLA_SADAR_UNIONS.map(u => `<option value="${u.id}">${currentLang === 'bn' ? u.bn : u.en}</option>`).join('');
+      unionSelect.value = selectedUnionId;
+    }
+    const ratingSelect = document.getElementById('filterRatingSelect');
+    if (ratingSelect) ratingSelect.value = listState.minRating ? listState.minRating.toFixed(1) : '0';
+    const verified = document.getElementById('filterVerifiedOnly');
+    if (verified) verified.checked = listState.verifiedOnly;
+    const boosted = document.getElementById('filterBoostedOnly');
+    if (boosted) boosted.checked = listState.boostedOnly;
+  }
+
+  function openFilterModal() {
+    populateFilterModal();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('filterModal')).show();
+  }
+
+  document.getElementById('catListFilterBtn')?.addEventListener('click', openFilterModal);
+
+  document.getElementById('filterForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    listState.categoryId = document.getElementById('filterCategorySelect')?.value || 'all';
+    listState.minRating = parseFloat(document.getElementById('filterRatingSelect')?.value || '0') || 0;
+    listState.verifiedOnly = !!document.getElementById('filterVerifiedOnly')?.checked;
+    listState.boostedOnly = !!document.getElementById('filterBoostedOnly')?.checked;
+    if (listState.preset === 'boosted' && !listState.boostedOnly) listState.preset = null;
+
+    const newUnion = document.getElementById('filterUnionSelect')?.value || 'all';
+    if (newUnion !== selectedUnionId) {
+      selectedUnionId = newUnion;
+      localStorage.setItem('loc_sheba_union', selectedUnionId);
+      updateHeaderLocationDisplay();
+      renderHomeProviderGrids();
+    }
+
+    activeCategoryId = listState.categoryId;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('filterModal')).hide();
+    renderCategoryListView();
+    switchTab('category-list-view');
+  });
+
+  document.getElementById('resetFilterBtn')?.addEventListener('click', () => {
+    Object.assign(listState, { minRating: 0, verifiedOnly: false, boostedOnly: listState.preset === 'boosted' });
+    populateFilterModal();
+  });
 
   document.getElementById('catListBackBtn')?.addEventListener('click', () => {
     switchTab('categories');
@@ -897,6 +1072,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  // Header logo uses onclick="switchTab('home')", so expose it globally
+  window.switchTab = switchTab;
 
   // Bottom Navigation buttons click listeners
   document.querySelectorAll('.bottom-nav-item').forEach(item => {
@@ -2248,3 +2426,10 @@ document.addEventListener('DOMContentLoaded', () => {
   renderProfileView();
 
 });
+
+// Register the service worker so the app works as an installable PWA (offline cache)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('Service worker registration failed:', err));
+  });
+}

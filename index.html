@@ -288,7 +288,7 @@
       <!-- Filter Chips & Sorting Bar -->
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 bg-white p-3 rounded-3 border">
         <div class="d-flex gap-2 flex-wrap">
-          <span id="activeUnionChip" class="badge bg-primary px-3 py-2 rounded-pill cursor-pointer" id="catListUnionBtn">
+          <span id="activeUnionChip" class="badge bg-primary px-3 py-2 rounded-pill cursor-pointer" role="button" tabindex="0">
             <i class="fa-solid fa-location-dot me-1"></i> <span id="catListUnionText">সকল ইউনিয়ন</span>
           </span>
           <span id="activeCountChip" class="badge bg-light text-dark border px-3 py-2 rounded-pill">
@@ -296,11 +296,17 @@
           </span>
         </div>
 
-        <select id="catListSortSelect" class="form-select form-select-sm border-0 bg-light rounded-pill px-3 py-2 fw-semibold" style="width: auto;">
+        <div class="d-flex align-items-center gap-2 cat-list-controls">
+        <button type="button" id="catListFilterBtn" class="btn btn-light btn-sm rounded-pill px-3 py-2 fw-semibold position-relative text-nowrap">
+          <i class="fa-solid fa-sliders me-1"></i><span data-i18n="btnFilter">ফিল্টার</span>
+          <span id="catListFilterCount" class="badge rounded-pill bg-danger ms-1 d-none">0</span>
+        </button>
+        <select id="catListSortSelect" class="form-select form-select-sm border-0 bg-light rounded-pill px-3 py-2 fw-semibold" style="width: auto;" aria-label="Sort">
           <option value="rating" data-i18n="optSortRating">সর্বোচ্চ রেটিং</option>
           <option value="experience" data-i18n="optSortExp">সর্বোচ্চ অভিজ্ঞতা</option>
           <option value="recent" data-i18n="optSortRecent">সর্বশেষ সক্রিয়</option>
         </select>
+        </div>
       </div>
 
       <div class="row g-3" id="categoryProvidersGrid">
