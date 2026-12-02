@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <script>
+    (function() {
+      try {
+        var _nativeFetch = window.fetch;
+        var currentFetch = _nativeFetch ? _nativeFetch.bind(window) : undefined;
+        var makeAccessor = function(target) {
+          if (!target) return;
+          try {
+            Object.defineProperty(target, 'fetch', {
+              get: function() { return currentFetch; },
+              set: function(val) { currentFetch = val; },
+              configurable: true,
+              enumerable: true
+            });
+          } catch (e) {}
+        };
+
+        if (typeof Window !== 'undefined' && Window.prototype) {
+          makeAccessor(Window.prototype);
+        }
+        makeAccessor(window);
+        if (typeof globalThis !== 'undefined') {
+          makeAccessor(globalThis);
+        }
+        if (typeof self !== 'undefined' && self !== window) {
+          makeAccessor(self);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Local Seba - All Local Services in One Place | সকল লোকাল সেবা, এক জায়গায়</title>
+
+  <!-- PWA & Mobile Meta Tags -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0F4C81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Local Seba" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1063/1063376.png" />
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Local Seba connects verified local service providers with customers in Bangladesh. Find masons, electricians, plumbers, tutors, doctors, mechanics & more." />
+  <meta name="keywords" content="Local Seba, local services Bangladesh, Bhola electrician, rajmistri Bhola, plumber Bhola, home tutor, service marketplace" />
+
+  <!-- Google Fonts (Poppins & Hind Siliguri for Bengali) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome Icons (v6.5.1) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Custom App CSS -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ==========================================================================
+       1. TOP HEADER (3 SECTIONS: LOCATION, SEARCH, LANGUAGE)
+       ========================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <!-- LEFT: Brand Logo & Current Location -->
+      <div class="header-left-cluster">
+        <div class="header-brand-logo" onclick="switchTab('home')" role="button" tabindex="0" title="Local Seba Home">
+          <div class="logo-icon">
+            <i class="fa-solid fa-handshake-angle"></i>
+          </div>
+          <div class="logo-text d-none d-sm-block">
+            <span class="brand-name">Local Seba</span>
+            <span class="badge bg-warning text-dark fs-7 rounded-pill ms-1">লোকাল সেবা</span>
+          </div>
+        </div>
+
+        <div class="header-loc-box" id="headerLocationBtn" role="button" tabindex="0" title="Change Location">
+          <div class="loc-pin-icon">
+            <i class="fa-solid fa-location-dot"></i>
+          </div>
+          <div class="loc-details">
+            <div class="loc-name text-truncate" id="headerLocTitle">Bhola Sadar</div>
+            <div class="loc-sub text-truncate" id="headerLocSub" data-i18n="tapToChangeLoc">Tap to change location</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER: Search Bar -->
+      <div class="header-search-box position-relative">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="mainSearchInput" placeholder="Search service or provider..." data-i18n-placeholder="searchPlaceholder" autocomplete="off" />
+        <button id="searchClearBtn" class="search-clear-btn d-none" aria-label="Clear Search">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Global Live Search Results Dropdown Overlay -->
+        <div id="globalSearchResults" class="global-search-results d-none">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- RIGHT: Desktop Navigation & Language Switch -->
+      <div class="header-right-cluster">
+        <!-- DESKTOP NAVIGATION (Visible on Desktop / Hidden on Mobile) -->
+        <nav class="desktop-nav">
+          <button class="desktop-nav-item active" data-tab="home" aria-label="Home">
+            <i class="fa-solid fa-house"></i>
+            <span data-i18n="tabHome">হোম</span>
+          </button>
+
+          <button class="desktop-nav-item" data-tab="saved" aria-label="Saved">
+            <div class="position-relative d-inline-flex align-items-center">
+              <i class="fa-solid fa-heart me-1"></i>
+              <span data-i18n="tabSaved">সেভড</span>
+              <span class="badge-count d-none" id="desktopSavedBadge">0</span>
+            </div>
+          </button>
+
+          <button class="desktop-nav-item desktop-add-service-btn" data-tab="add-service" id="desktopAddServiceBtn" aria-label="Add Service">
+            <i class="fa-solid fa-circle-plus"></i>
+            <span data-i18n="tabAddService">সেবা যোগ করুন</span>
+          </button>
+
+          <button class="desktop-nav-item" data-tab="messages" aria-label="Messages">
+            <div class="position-relative d-inline-flex align-items-center">
+              <i class="fa-solid fa-message me-1"></i>
+              <span data-i18n="tabMessages">মেসেজ</span>
+              <span class="badge-count" id="desktopNavUnreadBadge">2</span>
+            </div>
+          </button>
+
+          <button class="desktop-nav-item" data-tab="profile" aria-label="Profile">
+            <i class="fa-solid fa-user"></i>
+            <span data-i18n="tabProfile">প্রোফাইল</span>
+          </button>
+        </nav>
+
+        <!-- Language Switch -->
+        <div class="header-lang-box">
+          <button id="langToggleBtn" class="lang-switch-pill" aria-label="Toggle Language">
+            <span class="lang-opt active" id="langBnOpt">বাংলা</span>
+            <span class="lang-divider">|</span>
+            <span class="lang-opt" id="langEnOpt">English</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       2. MAIN APP CONTENT CONTAINER & VIEWS
+       ========================================================================== -->
+  <main class="main-container">
+
+    <!-- ========================================================================
+         VIEW 1: HOME VIEW
+         ======================================================================== -->
+    <div id="home-view" class="app-view active">
+
+      <!-- 1. Welcome Hero Banner -->
+      <div class="hero-pwa-card mb-4">
+        <div class="welcome-badge">
+          <i class="fa-solid fa-sparkles text-warning"></i>
+          <span data-i18n="welcomeBannerBadge">ওয়েলকাম টু লোকাল সেবা</span>
+        </div>
+        <h1 class="hero-tagline-title" id="homeHeroTitle">সকল লোকাল সেবা, এক জায়গায়।</h1>
+        <p class="hero-tagline-sub" data-i18n="homeHeroSub">
+          আপনার নিজ ইউনিয়ন ও উপজেলায় যাচাইকৃত রাজমিস্ত্রি, ইলেকট্রিশিয়ান, প্লাম্বার, টিউটর, মেকানিকের সাথে সরাসরি কথা বলুন।
+        </p>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-light rounded-pill px-3 py-2 fw-bold text-primary btn-sm shadow-sm" id="heroQuickSearchBtn">
+            <span data-i18n="findServicesNearYou">🔍 সেবা খুঁজুন</span>
+          </button>
+          <button class="btn btn-warning rounded-pill px-3 py-2 fw-bold text-dark btn-sm shadow-sm" id="heroAddServiceBtn">
+            <span data-i18n="btnAddService">🛠 সেবা প্রদান করুন</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. SERVICE CATEGORIES GRID -->
+      <section class="section-categories mb-4">
+        <div class="section-header-bar mb-3">
+          <h2 class="section-header-title">
+            <i class="fa-solid fa-grid-2 text-primary me-2"></i>
+            <span data-i18n="categoriesTitle">ক্যাটাগরিসমূহ</span>
+          </h2>
+          <span class="see-all-link cursor-pointer" id="seeAllCategoriesBtn" data-i18n="seeAll">সবগুলো দেখুন &rarr;</span>
+        </div>
+
+        <div class="categories-grid" id="compactCategoriesGrid">
+          <!-- Injected dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- Section: Top Rated Service Providers -->
+      <section class="mb-4">
+        <div class="section-header-bar">
+          <h2 class="section-header-title">
+            <i class="fa-solid fa-star text-warning"></i>
+            <span data-i18n="sectionTopRated">শীর্ষ রেটেড সেবাদাতা</span>
+          </h2>
+          <span class="see-all-link filter-trigger-section" data-filter="top_rated" data-i18n="seeAll">আরও দেখুন</span>
+        </div>
+        <div class="row g-3" id="topRatedGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- Section: Boosted Service Providers -->
+      <section class="mb-4">
+        <div class="section-header-bar">
+          <h2 class="section-header-title">
+            <i class="fa-solid fa-bolt text-warning"></i>
+            <span data-i18n="sectionBoosted">প্রো সেবাদাতা</span>
+          </h2>
+          <span class="see-all-link filter-trigger-section" data-filter="boosted" data-i18n="seeAll">আরও দেখুন</span>
+        </div>
+        <div class="row g-3" id="boostedGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- Section: Recently Active Providers -->
+      <section class="mb-4">
+        <div class="section-header-bar">
+          <h2 class="section-header-title">
+            <i class="fa-solid fa-clock-rotate-left text-primary"></i>
+            <span data-i18n="sectionRecent">সাম্প্রতিক সক্রিয়</span>
+          </h2>
+        </div>
+        <div class="row g-3" id="recentGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- Section: Near You Providers -->
+      <section class="mb-4">
+        <div class="section-header-bar">
+          <h2 class="section-header-title">
+            <i class="fa-solid fa-location-dot text-danger"></i>
+            <span data-i18n="sectionNearYou">আপনার কাছাকাছি</span>
+            <small class="text-muted fs-6 ms-1" id="nearYouUnionBadge">(সকল ইউনিয়ন)</small>
+          </h2>
+        </div>
+        <div class="row g-3" id="nearYouGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ========================================================================
+         VIEW 2: CATEGORIES VIEW
+         ======================================================================== -->
+    <div id="categories-view" class="app-view">
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <h2 class="m-0 fs-4 fw-bold">
+          <i class="fa-solid fa-list-ul me-2 text-primary"></i>
+          <span data-i18n="allCategories">সকল সেবা ক্যাটাগরি</span>
+        </h2>
+      </div>
+
+      <div class="categories-grid categories-full-grid" id="fullCategoriesGrid">
+        <!-- Full grid rendered by JS -->
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         VIEW 3: CATEGORY PROVIDERS LIST VIEW
+         ======================================================================== -->
+    <div id="category-list-view" class="app-view">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <button id="catListBackBtn" class="btn btn-light rounded-circle shadow-sm" style="width: 40px; height: 40px;" aria-label="Back">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="m-0 fs-5 fw-bold" id="catListTitle">রাজমিস্ত্রি</h2>
+          <small class="text-muted" id="catListSubtitle">ভোলা সদর • ১৫ জন সেবাদাতা উপলব্ধ</small>
+        </div>
+      </div>
+
+      <!-- Filter Chips & Sorting Bar -->
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 bg-white p-3 rounded-3 border">
+        <div class="d-flex gap-2 flex-wrap">
+          <span id="activeUnionChip" class="badge bg-primary px-3 py-2 rounded-pill cursor-pointer" id="catListUnionBtn">
+            <i class="fa-solid fa-location-dot me-1"></i> <span id="catListUnionText">সকল ইউনিয়ন</span>
+          </span>
+          <span id="activeCountChip" class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+            <span id="catListCountText">0</span> <span data-i18n="lblProviders">সেবাদাতা</span>
+          </span>
+        </div>
+
+        <select id="catListSortSelect" class="form-select form-select-sm border-0 bg-light rounded-pill px-3 py-2 fw-semibold" style="width: auto;">
+          <option value="rating" data-i18n="optSortRating">সর্বোচ্চ রেটিং</option>
+          <option value="experience" data-i18n="optSortExp">সর্বোচ্চ অভিজ্ঞতা</option>
+          <option value="recent" data-i18n="optSortRecent">সর্বশেষ সক্রিয়</option>
+        </select>
+      </div>
+
+      <div class="row g-3" id="categoryProvidersGrid">
+        <!-- Providers list injected by JS -->
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         VIEW 4: SAVED FAVORITE PROVIDERS VIEW
+         ======================================================================== -->
+    <div id="saved-view" class="app-view">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="m-0 fs-4 fw-bold text-danger">
+          <i class="fa-solid fa-heart me-2"></i>
+          <span data-i18n="savedProvidersTitle">আপনার পছন্দের সেবাদাতা</span>
+        </h2>
+        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill fw-bold" id="savedViewCountBadge">0 Saved</span>
+      </div>
+
+      <div class="row g-3" id="savedProvidersContainer">
+        <!-- Saved providers injected by JS -->
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         VIEW 5: MESSAGES / CHAT VIEW
+         ======================================================================== -->
+    <div id="messages-view" class="app-view">
+      <div class="chat-container-card mobile-view-list" id="chatContainerCard">
+        
+        <!-- Conversation List Side (Screen 1 on Mobile, Left Column on Desktop) -->
+        <div class="chat-conversation-list" id="chatListSide">
+          <div class="chat-list-header flex-column align-items-stretch gap-2">
+            <div class="d-flex align-items-center justify-content-between w-100">
+              <span class="fw-bold fs-6"><i class="fa-solid fa-comments text-primary me-2"></i><span data-i18n="chatTitle">মেসেজসমূহ</span></span>
+              <span class="badge bg-primary rounded-pill" id="totalChatsBadge">0</span>
+            </div>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+              <input type="text" id="chatSearchInput" class="form-control border-start-0 ps-0" placeholder="চ্যাট খুঁজুন..." data-i18n-placeholder="chatSearchPlaceholder" />
+            </div>
+          </div>
+          <div id="conversationsContainer" style="overflow-y: auto; flex: 1;">
+            <!-- Conversation items rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Active Chat Window Side (Screen 2 on Mobile, Right Column on Desktop) -->
+        <div class="chat-main-window" id="chatMainSide">
+          <div class="chat-header-bar" id="chatHeaderBar">
+            <div class="chat-header-user-info">
+              <button id="chatMobileBackBtn" class="chat-back-btn" aria-label="Back to conversations" title="Back">
+                <i class="fa-solid fa-arrow-left"></i>
+              </button>
+              <div class="chat-avatar-wrap">
+                <img src="https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&w=150&q=80" id="activeChatAvatar" class="chat-avatar" alt="Provider" />
+                <div class="online-dot" id="activeChatOnlineDot"></div>
+              </div>
+              <div class="chat-user-details">
+                <h6 class="chat-user-name" id="activeChatName">Md. Rafiqul Islam</h6>
+                <div class="chat-user-status" id="activeChatStatus">
+                  <span class="status-indicator-dot online" id="activeChatStatusDot"></span>
+                  <span id="activeChatStatusText" class="fw-semibold text-success text-truncate">অনলাইন</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="chat-header-actions">
+              <button id="chatHeaderCallBtn" class="chat-icon-action-btn btn-call" aria-label="Call" title="Call">
+                <i class="fa-solid fa-phone"></i>
+              </button>
+              <button id="chatHeaderProfileBtn" class="chat-icon-action-btn btn-profile" aria-label="View Profile" title="View Profile">
+                <i class="fa-solid fa-user"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages Scrollable Body -->
+          <div class="chat-messages-area" id="chatMessagesArea">
+            <!-- Bubbles injected by JS -->
+          </div>
+
+          <!-- Quick Reply Chips -->
+          <div class="chat-quick-chips">
+            <button class="quick-chip-btn" data-msg="আপনার নাম্বার দিবেন?">আপনার নাম্বার দিবেন?</button>
+            <button class="quick-chip-btn" data-msg="কখন কাজ করতে পারবেন?">কখন কাজ করতে পারবেন?</button>
+            <button class="quick-chip-btn" data-msg="মজুরি বা চার্জ কত হবে?">মজুরি বা চার্জ কত হবে?</button>
+            <button class="quick-chip-btn" data-msg="আমি বাপ্তা ইউনিয়নে থাকি।">আমি বাপ্তা ইউনিয়নে থাকি।</button>
+          </div>
+
+          <!-- Message Input Bar -->
+          <div class="chat-input-bar">
+            <input type="text" id="chatInputField" class="chat-input-field" placeholder="মেসেজ লিখুন..." data-i18n-placeholder="chatInputPlaceholder" />
+            <button id="chatSendBtn" class="chat-send-btn" aria-label="Send message">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         VIEW 6: PROFILE VIEW & ROLE SWITCHER
+         ======================================================================== -->
+    <!-- VIEW 4: PROFILE & DASHBOARD VIEW -->
+    <div id="profile-view" class="app-view">
+      
+      <!-- Role Switching Header & Account State -->
+      <div class="bg-white p-3 rounded-4 shadow-sm mb-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+          <div>
+            <span class="badge bg-primary-subtle text-primary border rounded-pill px-3 py-1 fw-bold" id="userAuthBadge">
+              <i class="fa-solid fa-circle-check text-success me-1"></i> <span id="userAuthPhoneDisplay">01712345678</span>
+            </span>
+          </div>
+          <button id="authLogoutBtn" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold">
+            <i class="fa-solid fa-right-from-bracket me-1"></i> <span data-i18n="btnLogout">লগআউট</span>
+          </button>
+        </div>
+
+        <div class="text-center border-top pt-3">
+          <label class="d-block text-muted small fw-bold mb-2" data-i18n="switchRoleLabel">অ্যাকাউন্ট মোড পরিবর্তন করুন</label>
+          <div class="role-switch-container">
+            <button id="profileCustomerRoleBtn" class="role-btn active" data-role="customer">
+              <i class="fa-solid fa-user me-1"></i><span data-i18n="roleCustomer">গ্রাহক</span>
+            </button>
+            <button id="profileProviderRoleBtn" class="role-btn" data-role="provider">
+              <i class="fa-solid fa-briefcase me-1"></i><span data-i18n="roleProvider">সেবাদাতা</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOMER PROFILE DASHBOARD SUB-VIEW -->
+      <div id="customerProfileSubView">
+        <!-- Customer Profile Card -->
+        <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="position-relative">
+                <img id="custProfileAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" class="rounded-circle border border-3 border-primary shadow-sm" style="width: 76px; height: 76px; object-fit: cover;" alt="Customer Photo" />
+                <button type="button" id="custAvatarEditBtn" class="btn btn-primary btn-sm rounded-circle position-absolute bottom-0 end-0 p-1 shadow-sm" style="width: 26px; height: 26px; line-height: 1; font-size: 0.75rem;" title="Change Photo">
+                  <i class="fa-solid fa-camera"></i>
+                </button>
+              </div>
+              <div>
+                <h4 class="m-0 fw-bold text-dark" id="custProfileName">মোঃ সাব্বির হোসেন</h4>
+                <span class="badge bg-light text-dark border px-3 py-1 rounded-pill mt-1" id="custProfileRole" data-i18n="custRoleBadge">গ্রাহক অ্যাকাউন্ট</span>
+                <p class="text-muted small m-0 mt-1">
+                  <i class="fa-solid fa-phone me-1 text-primary"></i> <span id="custProfilePhone">01711223344</span> • 
+                  <i class="fa-solid fa-location-dot ms-1 me-1 text-danger"></i> <span id="custProfileUnion">বাপ্তা ইউনিয়ন, ভোলা সদর</span>
+                </p>
+              </div>
+            </div>
+            <div>
+              <button type="button" class="btn btn-outline-primary rounded-pill px-3 py-1.5 fw-bold btn-sm" id="custEditProfileToggleBtn">
+                <i class="fa-solid fa-pen-to-square me-1"></i> সম্পাদনা করুন
+              </button>
+            </div>
+          </div>
+
+          <!-- Customer Edit Profile Form (Collapsible/Toggleable) -->
+          <form id="customerEditForm" class="mt-4 border-top pt-3 d-none">
+            <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-user-pen me-2"></i>গ্রাহক প্রোফাইল তথ্য আপডেট করুন</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small" data-i18n="lblPhotoUrl">ছবি URL</label>
+                <input type="url" id="custEditPhotoInput" class="form-control" value="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" placeholder="https://..." />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small" data-i18n="lblFullName">পূর্ণ নাম</label>
+                <input type="text" id="custEditNameInput" class="form-control" value="মোঃ সাব্বির হোসেন" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small" data-i18n="lblMobile">ফোন নম্বর</label>
+                <input type="tel" id="custEditPhoneInput" class="form-control" value="01711223344" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small" data-i18n="lblUnion">অবস্থান</label>
+                <select id="custEditUnionSelect" class="form-select">
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+              <div class="col-12 text-end">
+                <button type="button" id="custEditCancelBtn" class="btn btn-light rounded-pill px-3 me-2">বাতিল</button>
+                <button type="submit" class="btn btn-primary-custom rounded-pill px-4">
+                  <i class="fa-solid fa-floppy-disk me-1"></i> সংরক্ষণ করুন
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Quick Stats Row -->
+          <div class="row g-2 text-center mt-3">
+            <div class="col-4">
+              <div class="p-3 bg-light rounded-3 border">
+                <h5 class="fw-bold m-0 text-primary">০৪</h5>
+                <small class="text-muted" data-i18n="statBooked">বুকিং করা কাজ</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-3 bg-light rounded-3 border">
+                <h5 class="fw-bold m-0 text-primary" id="custSavedCountStat">০৮</h5>
+                <small class="text-muted" data-i18n="statSaved">সেভড সেবাদাতা</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-3 bg-light rounded-3 border">
+                <h5 class="fw-bold m-0 text-primary">০৩</h5>
+                <small class="text-muted" data-i18n="statActiveChats">সক্রিয় চ্যাট</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Favourite Categories Selection Section -->
+        <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
+          <h6 class="fw-bold text-dark mb-2">
+            <i class="fa-solid fa-star text-warning me-2"></i><span data-i18n="favCategoriesTitle">পছন্দের সেবা ক্যাটাগরি</span>
+          </h6>
+          <p class="text-muted small mb-3">আপনার পছন্দ অনুযায়ী দ্রুত সেবা খুঁজে পেতে ক্যাটাগরি নির্বাচন করুন:</p>
+          <div class="d-flex flex-wrap gap-2" id="custFavCategoriesChipContainer">
+            <!-- Populated dynamically with toggleable category chips -->
+          </div>
+        </div>
+
+        <!-- Saved Providers Section -->
+        <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h6 class="fw-bold text-dark m-0">
+              <i class="fa-solid fa-heart text-danger me-2"></i><span data-i18n="savedProvidersTitle">সেভ করা সেবাদাতা</span>
+            </h6>
+            <button class="btn btn-link text-primary p-0 fw-bold small text-decoration-none" id="custViewAllSavedBtn">
+              সবগুলো দেখুন &rarr;
+            </button>
+          </div>
+          <div class="row g-3" id="custSavedProvidersGrid">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVICE PROVIDER PROFILE DASHBOARD SUB-VIEW -->
+      <div id="providerProfileSubView" class="d-none">
+        <!-- Provider Header Card -->
+        <div class="provider-profile-card bg-white p-3 p-md-4 rounded-4 shadow-sm border mb-4 w-100">
+          <div class="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 mb-2 w-100 min-w-0">
+            <!-- Left Profile Cluster -->
+            <div class="d-flex align-items-start gap-3 flex-grow-1 min-w-0">
+              <div class="position-relative flex-shrink-0">
+                <img src="https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&w=200&q=80" id="provProfileAvatar" class="prov-profile-avatar rounded-4 border border-3 border-success shadow-sm" alt="Provider Profile Photo" />
+                <button type="button" id="provAvatarEditBtn" class="btn btn-success btn-sm rounded-circle position-absolute bottom-0 end-0 p-1 shadow-sm" style="width: 26px; height: 26px; line-height: 1; font-size: 0.75rem;" title="Change Photo">
+                  <i class="fa-solid fa-camera"></i>
+                </button>
+              </div>
+
+              <div class="flex-grow-1 min-w-0">
+                <h4 class="m-0 fw-bold text-dark prov-profile-name" id="provProfileNameDisplay">MR Mesbah</h4>
+
+                <!-- Professional Title & Category Badges -->
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-2 min-w-0">
+                  <span class="badge bg-success-subtle text-success border border-success px-2.5 py-1.5 rounded-pill d-inline-flex align-items-center gap-1" id="provProfileProfessionDisplay">
+                    <i class="fa-solid fa-bolt text-warning flex-shrink-0"></i> <span id="provProfileProfessionText">সিনিয়র ইলেকট্রিশিয়ান</span>
+                  </span>
+                  <span class="badge bg-light text-dark border px-2.5 py-1.5 rounded-pill d-inline-flex align-items-center gap-1" id="provProfileCategoryDisplay">
+                    <i class="fa-solid fa-screwdriver-wrench text-primary flex-shrink-0"></i> <span id="provProfileCategoryText">ইলেকট্রিশিয়ান</span>
+                  </span>
+                </div>
+
+                <!-- Location & Phone -->
+                <div class="mt-2.5 d-flex flex-column gap-1.5 min-w-0">
+                  <div class="d-flex align-items-center gap-2 text-secondary small">
+                    <i class="fa-solid fa-location-dot text-danger flex-shrink-0"></i>
+                    <span id="provProfileAreaDisplay" class="fw-medium">বাপ্তা ইউনিয়ন, ভোলা সদর</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2 text-secondary small">
+                    <i class="fa-solid fa-phone text-primary flex-shrink-0"></i>
+                    <span id="provProfilePhoneDisplay" class="fw-semibold text-dark">01712345678</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Cluster: Availability Toggle & Boosted Badge -->
+            <div class="text-start text-md-end w-100 w-md-auto flex-shrink-0 border-top pt-2.5 mt-2 border-top-md-0 pt-md-0 mt-md-0 d-flex flex-row flex-md-column flex-wrap align-items-center align-items-md-end justify-content-between gap-2">
+              <div class="form-check form-switch p-0 d-inline-flex align-items-center gap-2 bg-light border px-3 py-2 rounded-pill shadow-sm">
+                <label class="form-check-label fw-bold small m-0" for="provAvailabilityToggle" id="provAvailabilityText">
+                  <i class="fa-solid fa-circle text-success me-1" id="provAvailabilityDot"></i> <span data-i18n="provOnlineStatus">সেবার জন্য উপলব্ধ</span>
+                </label>
+                <input class="form-check-input ms-2 flex-shrink-0" type="checkbox" id="provAvailabilityToggle" checked />
+              </div>
+              <div>
+                <span class="boosted-badge px-3 py-1.5 fs-6 d-inline-flex align-items-center gap-1">
+                  <i class="fa-solid fa-bolt text-warning flex-shrink-0"></i> <span id="provProfileBoostText" data-i18n="sectionBoosted">প্রো সেবাদাতা</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Service Provider Profile Form -->
+          <form id="providerEditForm" class="mt-4 border-top pt-3">
+            <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-pen-to-square me-2"></i><span data-i18n="editProfileTitle">সেবাদাতা প্রোফাইল সম্পাদনা করুন</span></h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small" data-i18n="lblPhotoUrl">প্রোফাইল ছবি URL</label>
+                <input type="url" id="provEditPhoto" class="form-control" value="https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&w=200&q=80" placeholder="https://..." />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small" data-i18n="lblFullName">পূর্ণ নাম</label>
+                <input type="text" id="provEditName" class="form-control" value="Md. Rafiqul Islam" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small" data-i18n="lblProfession">পেশা / পদবী</label>
+                <input type="text" id="provEditProfession" class="form-control" value="সিনিয়র ইলেকট্রিশিয়ান" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small" data-i18n="lblMobile">মোবাইল নম্বর</label>
+                <input type="tel" id="provEditPhone" class="form-control" value="01712345678" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small" data-i18n="lblCategory">সেবা ক্যাটাগরি</label>
+                <select id="provEditCategory" class="form-select">
+                  <!-- Injected by JS -->
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small" data-i18n="lblUnion">কর্মসংস্থান ইউনিয়ন</label>
+                <select id="provEditUnion" class="form-select">
+                  <!-- Injected by JS -->
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small" data-i18n="lblExperience">অভিজ্ঞতা</label>
+                <input type="text" id="provEditExp" class="form-control" value="৫ বছর" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small" data-i18n="lblWorkingHours">কর্মঘণ্টা / সময়সূচি</label>
+                <input type="text" id="provEditHours" class="form-control" value="সকাল ৮:০০ - রাত ৮:০০" />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-semibold small" data-i18n="lblAboutMe">আমার সম্পর্কে</label>
+                <textarea id="provEditBio" class="form-control" rows="3">আমি অভিজ্ঞ ও দক্ষ ইলেকট্রিশিয়ান কারিগর। ওয়্যারিং, শর্ট সার্কিট মেরামত ও লাইটিং ফিটিংয়ের কাজ সততা ও দক্ষতার সাথে করে থাকি।</textarea>
+              </div>
+
+              <div class="col-12 d-flex align-items-center justify-content-between pt-2">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="provEditBoostCheck" checked />
+                  <label class="form-check-label fw-semibold text-warning small" for="provEditBoostCheck" data-i18n="boostToggleLabel">তালিকার শীর্ষে থাকুন</label>
+                </div>
+                <button type="submit" class="btn btn-primary-custom px-4 py-2">
+                  <i class="fa-solid fa-floppy-disk me-1"></i> <span data-i18n="btnSaveProfile">সংরক্ষণ করুন</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ==========================================================================
+       3. DARK PREMIUM WEBSITE FOOTER
+       ========================================================================== -->
+  <footer class="app-footer">
+    <div class="footer-inner-container">
+      <!-- Top Brand Header -->
+      <div class="footer-brand-header">
+        <div class="footer-brand-logo">
+          <div class="logo-icon">
+            <i class="fa-solid fa-handshake-angle"></i>
+          </div>
+          <div>
+            <h5 class="m-0 fw-bold text-white fs-5">Local Seba <span class="badge bg-warning text-dark fs-7 rounded-pill ms-1">লোকাল সেবা</span></h5>
+            <small class="text-light opacity-75">All Local Services in One Place | সকল লোকাল সেবা, এক জায়গায়</small>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+          <span class="text-light small fw-semibold"><i class="fa-solid fa-shield-halved text-success me-1"></i> Verified Local Services</span>
+          <span class="text-light small fw-semibold"><i class="fa-solid fa-headset text-info me-1"></i> 24/7 Support</span>
+        </div>
+      </div>
+
+      <!-- 6 Column Responsive Grid -->
+      <div class="footer-grid">
+        <!-- Col 1: Company -->
+        <div class="footer-col">
+          <div class="footer-col-title"><i class="fa-solid fa-building text-warning"></i> Company</div>
+          <ul class="footer-links-list">
+            <li><a href="#" onclick="event.preventDefault(); switchTab('home');"><i class="fa-solid fa-chevron-right me-1 small"></i>About Us</a></li>
+            <li><a href="#" onclick="event.preventDefault(); switchTab('chat');"><i class="fa-solid fa-chevron-right me-1 small"></i>Contact Us</a></li>
+            <li><a href="#" onclick="event.preventDefault();"><i class="fa-solid fa-chevron-right me-1 small"></i>Careers <span class="badge bg-dark border border-secondary text-light opacity-75 ms-1" style="font-size:0.62rem;">Coming Soon</span></a></li>
+            <li><a href="#" onclick="event.preventDefault();"><i class="fa-solid fa-chevron-right me-1 small"></i>Blog <span class="badge bg-dark border border-secondary text-light opacity-75 ms-1" style="font-size:0.62rem;">Coming Soon</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Col 2: Support -->
+        <div class="footer-col">
+          <div class="footer-col-title"><i class="fa-solid fa-headset text-info"></i> Support</div>
+          <ul class="footer-links-list">
+            <li><a href="#" onclick="event.preventDefault(); switchTab('chat');"><i class="fa-solid fa-chevron-right me-1 small"></i>Help Center</a></li>
+            <li><a href="#" onclick="event.preventDefault(); switchTab('chat');"><i class="fa-solid fa-chevron-right me-1 small"></i>FAQ</a></li>
+            <li><a href="#" onclick="event.preventDefault(); switchTab('chat');"><i class="fa-solid fa-chevron-right me-1 small"></i>Customer Support</a></li>
+            <li><a href="#" onclick="event.preventDefault(); switchTab('chat');"><i class="fa-solid fa-chevron-right me-1 small"></i>Report a Problem</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3: Resources -->
+        <div class="footer-col">
+          <div class="footer-col-title"><i class="fa-solid fa-file-contract text-success"></i> Resources</div>
+          <ul class="footer-links-list">
+            <li><a href="#" onclick="event.preventDefault();"><i class="fa-solid fa-chevron-right me-1 small"></i>Terms & Conditions</a></li>
+            <li><a href="#" onclick="event.preventDefault();"><i class="fa-solid fa-chevron-right me-1 small"></i>Privacy Policy</a></li>
+            <li><a href="#" onclick="event.preventDefault();"><i class="fa-solid fa-chevron-right me-1 small"></i>Cookie Policy</a></li>
+            <li><a href="#" onclick="event.preventDefault();"><i class="fa-solid fa-chevron-right me-1 small"></i>Community Guidelines</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 4: For Service Providers -->
+        <div class="footer-col">
+          <div class="footer-col-title"><i class="fa-solid fa-user-gear text-danger"></i> For Service Providers</div>
+          <ul class="footer-links-list">
+            <li><a href="#" onclick="event.preventDefault(); switchTab('add-service');"><i class="fa-solid fa-chevron-right me-1 small"></i>Become a Service Provider</a></li>
+            <li><a href="#" onclick="event.preventDefault();"><i class="fa-solid fa-chevron-right me-1 small"></i>Provider Guidelines</a></li>
+            <li><a href="#" onclick="event.preventDefault();"><i class="fa-solid fa-chevron-right me-1 small"></i>Verification Process</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 5: Follow Us -->
+        <div class="footer-col">
+          <div class="footer-col-title"><i class="fa-solid fa-share-nodes text-primary"></i> Follow Us</div>
+          <ul class="footer-links-list">
+            <li><a href="#" onclick="event.preventDefault();"><i class="fa-brands fa-facebook-f me-2 text-primary"></i>Facebook</a></li>
+            <li><a href="#" onclick="event.preventDefault();"><i class="fa-brands fa-instagram me-2 text-danger"></i>Instagram</a></li>
+            <li><a href="#" onclick="event.preventDefault();"><i class="fa-brands fa-youtube me-2 text-danger"></i>YouTube</a></li>
+            <li><a href="#" onclick="event.preventDefault();"><i class="fa-brands fa-linkedin-in me-2 text-info"></i>LinkedIn</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 6: Contact -->
+        <div class="footer-col">
+          <div class="footer-col-title"><i class="fa-solid fa-envelope-open-text text-info"></i> Contact</div>
+          <ul class="footer-links-list">
+            <li class="d-flex align-items-start gap-2">
+              <i class="fa-solid fa-envelope text-warning mt-1"></i>
+              <div>
+                <div class="text-light opacity-75 small" style="font-size: 0.72rem;">Email Support</div>
+                <a href="mailto:support@localseba.com" class="text-light fw-semibold" style="font-size: 0.8rem;">support@localseba.com</a>
+              </div>
+            </li>
+            <li class="d-flex align-items-start gap-2">
+              <i class="fa-brands fa-whatsapp text-success mt-1"></i>
+              <div>
+                <div class="text-light opacity-75 small" style="font-size: 0.72rem;">WhatsApp Support</div>
+                <a href="https://wa.me/8801700000000" target="_blank" rel="noopener" class="text-light fw-semibold" style="font-size: 0.8rem;">+880 1700-000000</a>
+              </div>
+            </li>
+            <li class="d-flex align-items-start gap-2">
+              <i class="fa-solid fa-phone-volume text-info mt-1"></i>
+              <div>
+                <div class="text-light opacity-75 small" style="font-size: 0.72rem;">Phone Support</div>
+                <a href="tel:+8801700000000" class="text-light fw-semibold" style="font-size: 0.8rem;">+880 1700-000000</a>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="footer-bottom-bar">
+        <div>
+          © 2026 <strong class="text-light">Local Seba</strong>. All Rights Reserved.
+        </div>
+        <div>
+          Designed with ❤️ for <span class="text-success fw-bold">Bangla</span><span class="text-danger fw-bold">desh</span>.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       3. PREMIUM MOBILE BOTTOM NAVIGATION BAR
+       ========================================================================== -->
+  <nav class="bottom-nav">
+    <button class="bottom-nav-item active" data-tab="home" aria-label="Home">
+      <div class="nav-icon-wrap">
+        <i class="fa-solid fa-house"></i>
+      </div>
+      <span data-i18n="tabHome">হোম</span>
+    </button>
+
+    <button class="bottom-nav-item" data-tab="saved" aria-label="Saved">
+      <div class="nav-icon-wrap">
+        <i class="fa-solid fa-heart"></i>
+        <span class="badge-count d-none" id="savedBadge">0</span>
+      </div>
+      <span data-i18n="tabSaved">সেভড</span>
+    </button>
+
+    <!-- CENTER FLOATING BUTTON: PROVIDE SERVICE -->
+    <div class="nav-center-item">
+      <button class="floating-add-btn" id="floatingAddServiceBtn" aria-label="Provide Service" title="Provide Service">
+        <i class="fa-solid fa-plus add-btn-icon"></i>
+      </button>
+    </div>
+
+    <button class="bottom-nav-item" data-tab="messages" aria-label="Messages">
+      <div class="nav-icon-wrap">
+        <i class="fa-solid fa-message"></i>
+        <span class="badge-count" id="navUnreadBadge">2</span>
+      </div>
+      <span data-i18n="tabMessages">মেসেজ</span>
+    </button>
+
+    <button class="bottom-nav-item" data-tab="profile" aria-label="Profile">
+      <div class="nav-icon-wrap">
+        <i class="fa-solid fa-user"></i>
+      </div>
+      <span data-i18n="tabProfile">প্রোফাইল</span>
+    </button>
+  </nav>
+
+  <!-- ==========================================================================
+       4. MODALS (Location, Add Service, Filter, Provider Profile, Call Prompt)
+       ========================================================================== -->
+
+  <!-- LOCATION PICKER MODAL -->
+  <div class="modal fade" id="locationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-content-m3">
+        <div class="modal-header modal-header-m3">
+          <h5 class="modal-title">
+            <i class="fa-solid fa-map-location-dot text-danger me-2"></i>
+            <span data-i18n="selectLocationTitle">আপনার অবস্থান নির্বাচন করুন</span>
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-bold text-muted small" data-i18n="lblDistrict">জেলা</label>
+            <select id="modalDistrictSelect" class="form-select form-select-m3">
+              <option value="Bhola" data-i18n="distBhola">ভোলা</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold text-muted small" data-i18n="lblUnion">ইউনিয়ন / এলাকা নির্বাচন করুন</label>
+            <div class="union-list-group" id="locationUnionsList">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary-custom w-100 py-2 rounded-pill fw-bold" id="saveLocationBtn" data-bs-dismiss="modal">
+            <i class="fa-solid fa-circle-check me-1"></i> <span data-i18n="btnSaveLocation">অবস্থান প্রয়োগ করুন</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD SERVICE MODAL -->
+  <div class="modal fade" id="addServiceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content modal-content-m3">
+        <div class="modal-header modal-header-m3 bg-warning-subtle">
+          <h5 class="modal-title text-dark">
+            <i class="fa-solid fa-circle-plus text-warning me-2 fs-4"></i>
+            <span data-i18n="addServiceModalTitle">নতুন সেবা যুক্ত করুন</span>
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="text-muted small mb-4" data-i18n="addServiceSubtitle">আপনার নিজ ইউনিয়নে আপনার স্কিল বা লোকাল সার্ভিস প্রকাশ করে কাজ ও কাস্টমার পান।</p>
+
+          <form id="addServiceForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-bold" data-i18n="lblFullName">পূর্ণ নাম</label>
+                <input type="text" id="addProvName" class="form-control form-control-m3" placeholder="যেমন: মোঃ রফিকুল ইসলাম" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold" data-i18n="lblMobile">মোবাইল নম্বর</label>
+                <input type="tel" id="addProvPhone" class="form-control form-control-m3" placeholder="017XXXXXXXX" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold" data-i18n="lblCategory">সেবা ক্যাটাগরি</label>
+                <select id="addProvCategory" class="form-select form-select-m3" required>
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold" data-i18n="lblUnion">কর্মসংস্থান ইউনিয়ন</label>
+                <select id="addProvUnion" class="form-select form-select-m3" required>
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold" data-i18n="lblExperience">অভিজ্ঞতা</label>
+                <input type="text" id="addProvExp" class="form-control form-control-m3" placeholder="যেমন: ৫ বছর" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold" data-i18n="lblServiceCharge">মজুরি / সার্ভিস চার্জ</label>
+                <input type="text" id="addProvRate" class="form-control form-control-m3" placeholder="যেমন: ৫০০ টাকা/দিন" />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-bold" data-i18n="lblAboutMe">আপনার সেবা সম্পর্কে সংক্ষিপ্ত বিবরণ</label>
+                <textarea id="addProvBio" class="form-control form-control-m3" rows="3" placeholder="যেমন: আমি অভিজ্ঞ রাজমিস্ত্রি। বাড়িঘর তৈরি, গাথুনি ও প্লাস্টারের কাজ বিশ্বস্ততার সাথে করি..."></textarea>
+              </div>
+
+              <div class="col-12">
+                <div class="p-3 bg-light rounded-3 border">
+                  <div class="form-check form-switch m-0 d-flex align-items-center justify-content-between">
+                    <label class="form-check-label fw-bold text-dark m-0" for="addProvBoostCheck">
+                      <i class="fa-solid fa-bolt text-warning me-1"></i> <span data-i18n="boostToggleLabel">তালিকার শীর্ষে থাকুন</span>
+                    </label>
+                    <input class="form-check-input" type="checkbox" id="addProvBoostCheck" checked />
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 text-end mt-4">
+                <button type="button" class="btn btn-light me-2 rounded-pill px-4" data-bs-dismiss="modal" data-i18n="btnCancel">বাতিল</button>
+                <button type="submit" class="btn btn-warning rounded-pill px-4 py-2 fw-bold text-dark shadow-sm">
+                  <i class="fa-solid fa-paper-plane me-1"></i> <span data-i18n="btnSubmitService">সেবা প্রকাশ করুন</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER MODAL -->
+  <div class="modal fade" id="filterModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-content-m3">
+        <div class="modal-header modal-header-m3">
+          <h5 class="modal-title"><i class="fa-solid fa-sliders me-2"></i><span data-i18n="filterTitle">ফিল্টার সার্ভিস সেবাদাতা</span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="filterForm">
+            <div class="mb-3">
+              <label class="form-label fw-bold" data-i18n="lblCategory">সেবা ক্যাটাগরি</label>
+              <select id="filterCategorySelect" class="form-select form-select-m3">
+                <option value="all" data-i18n="optAllCategories">সকল ক্যাটাগরি</option>
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold" data-i18n="lblUnion">ইউনিয়ন নির্বাচন</label>
+              <select id="filterUnionSelect" class="form-select form-select-m3">
+                <option value="all" data-i18n="optAllUnions">সকল ইউনিয়ন</option>
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold" data-i18n="lblMinRating">সর্বনিম্ন রেটিং</label>
+              <select id="filterRatingSelect" class="form-select form-select-m3">
+                <option value="0" data-i18n="optAllRatings">যেকোনো রেটিং</option>
+                <option value="4.5">4.5+ ⭐⭐⭐⭐⭐</option>
+                <option value="4.0">4.0+ ⭐⭐⭐⭐</option>
+              </select>
+            </div>
+
+            <div class="mb-3 form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="filterVerifiedOnly" />
+              <label class="form-check-label fw-bold" for="filterVerifiedOnly" data-i18n="filterVerifiedOnly">শুধু যাচাইকৃত</label>
+            </div>
+
+            <div class="mb-3 form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="filterBoostedOnly" />
+              <label class="form-check-label fw-bold text-warning" for="filterBoostedOnly" data-i18n="filterBoostedOnly">শুধু বুস্টেড সেবাদাতা</label>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+              <button type="button" id="resetFilterBtn" class="btn btn-light w-50" data-i18n="btnReset">রিসেট</button>
+              <button type="submit" class="btn btn-primary-custom w-50" data-i18n="btnApply">আবেদন করুন</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROVIDER PROFILE MODAL -->
+  <div class="modal fade" id="providerProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content modal-content-m3">
+        <div class="modal-header modal-header-m3">
+          <h5 class="modal-title"><i class="fa-solid fa-id-card me-2"></i><span data-i18n="providerProfileTitle">সেবাদাতার বিস্তারিত প্রোফাইল</span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4" id="providerModalBody">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK CALL MODAL -->
+  <div class="modal fade" id="callModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content modal-content-m3 text-center">
+        <div class="p-4">
+          <div class="mx-auto mb-3 text-success fs-1">
+            <i class="fa-solid fa-phone-volume"></i>
+          </div>
+          <h5 class="fw-bold" id="callModalName">Md. Rafiqul Islam</h5>
+          <p class="text-muted small mb-3" id="callModalCategory">ইলেকট্রিশিয়ান</p>
+          <div class="bg-light p-3 rounded-3 font-monospace fs-5 fw-bold text-primary mb-3" id="callModalPhone">
+            +880 1712345678
+          </div>
+          <a href="#" id="callModalDialBtn" class="btn btn-success w-100 rounded-pill py-2 fw-bold">
+            <i class="fa-solid fa-phone me-2"></i> সরাসরি কল করুন
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER LOGIN & SIGNUP ENFORCEMENT MODAL (MATERIAL DESIGN 3) -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-content-m3 p-2">
+        
+        <!-- MD3 Header -->
+        <div class="modal-header modal-header-m3 border-0 pb-0 d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-primary-subtle p-2 text-primary d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+              <i class="fa-solid fa-user-shield fs-5"></i>
+            </div>
+            <div>
+              <h5 class="modal-title fw-bold text-dark m-0" id="loginModalTitle">অ্যাকাউন্টে প্রবেশ করুন</h5>
+              <small class="text-muted" id="loginModalSubtitle">সেবা গ্রহণ বা প্রদান করতে লগইন অথবা অ্যাকাউন্ট তৈরি করুন</small>
+            </div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <!-- MD3 Body -->
+        <div class="modal-body p-4 pt-3">
+          
+          <!-- Mode Switcher Pills (Login vs Create Account) -->
+          <div class="d-flex bg-light p-1 rounded-pill mb-4 border">
+            <button type="button" class="btn btn-sm w-50 rounded-pill fw-bold btn-primary" id="authModeLoginBtn">
+              <i class="fa-solid fa-right-to-bracket me-1"></i> <span data-i18n="btnLogin">লগইন করুন</span>
+            </button>
+            <button type="button" class="btn btn-sm w-50 rounded-pill fw-bold text-muted" id="authModeSignupBtn">
+              <i class="fa-solid fa-user-plus me-1"></i> <span data-i18n="btnSignup">অ্যাকাউন্ট তৈরি</span>
+            </button>
+          </div>
+
+          <!-- 1. LOGIN FORM VIEW -->
+          <div id="authLoginView">
+            <form id="loginForm">
+              
+              <!-- Email or Phone Field -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold text-dark small mb-1">
+                  <i class="fa-solid fa-envelope-open-text text-primary me-1"></i> <span data-i18n="lblEmailOrPhone">ইমেইল অথবা মোবাইল নম্বর</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-user"></i></span>
+                  <input type="text" class="form-control border-start-0 ps-0" id="loginIdentifierInput" placeholder="017XXXXXXXX / email@domain.com" required />
+                </div>
+              </div>
+
+              <!-- Password Field -->
+              <div class="mb-2">
+                <label class="form-label fw-semibold text-dark small mb-1">
+                  <i class="fa-solid fa-key text-primary me-1"></i> <span data-i18n="lblPassword">পাসওয়ার্ড</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-lock"></i></span>
+                  <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="loginPasswordInput" placeholder="••••••••" required />
+                  <button class="btn btn-light border border-start-0 text-muted" type="button" id="loginPasswordToggleBtn" title="Toggle Password">
+                    <i class="fa-solid fa-eye" id="loginPassEyeIcon"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Forgot Password Button -->
+              <div class="text-end mb-3">
+                <button type="button" class="btn btn-link p-0 text-primary small text-decoration-none fw-semibold" id="btnForgotPassword" data-i18n="btnForgotPassword">
+                  পাসওয়ার্ড ভুলে গেছেন?
+                </button>
+              </div>
+
+              <!-- Login Submit Button -->
+              <button type="submit" class="btn btn-primary-custom w-100 py-2.5 rounded-pill fw-bold shadow-sm" id="loginSubmitBtn">
+                <i class="fa-solid fa-right-to-bracket me-2"></i> <span data-i18n="btnLogin">লগইন করুন</span>
+              </button>
+            </form>
+
+            <!-- Social Auth Divider -->
+            <div class="position-relative text-center my-3">
+              <hr class="text-muted opacity-25" />
+              <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small fw-bold" data-i18n="lblOrDivider">অথবা</span>
+            </div>
+
+            <!-- Social Buttons -->
+            <div class="d-flex flex-column gap-2">
+              <button type="button" class="btn btn-outline-dark w-100 rounded-pill py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 border shadow-sm" id="btnGoogleAuth">
+                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+                <span>Continue with Google</span>
+              </button>
+
+              <button type="button" class="btn btn-primary w-100 rounded-pill py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 border-0 shadow-sm" style="background-color: #1877F2;" id="btnFacebookAuth">
+                <i class="fa-brands fa-facebook fs-5"></i>
+                <span>Continue with Facebook</span>
+              </button>
+            </div>
+
+            <!-- Switch to Signup Link -->
+            <div class="text-center mt-3 pt-2">
+              <span class="text-muted small" data-i18n="lblNoAccount">অ্যাকাউন্ট নেই?</span>
+              <button type="button" class="btn btn-link text-primary p-0 fw-bold small text-decoration-none ms-1" id="toggleToSignupLink">
+                <span data-i18n="btnSignup">অ্যাকাউন্ট তৈরি করুন</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. SIGNUP / CREATE ACCOUNT FORM VIEW -->
+          <div id="authSignupView" class="d-none">
+            <form id="signupForm">
+              
+              <!-- Account Purpose/Role Choice -->
+              <div class="mb-3">
+                <label class="form-label fw-bold text-dark small mb-1" data-i18n="lblAccountType">অ্যাকাউন্টের ধরণ:</label>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <input type="radio" class="btn-check" name="signupRoleChoice" id="signupRoleCustomer" value="find_service" checked />
+                    <label class="btn btn-outline-primary w-100 rounded-3 py-2 text-start fs-7" for="signupRoleCustomer">
+                      <div class="fw-bold" data-i18n="findServicesNearYou">🔍 সেবা খুঁজুন</div>
+                      <small class="text-muted d-block" style="font-size: 0.7rem;" data-i18n="lblCustomerMode">গ্রাহক</small>
+                    </label>
+                  </div>
+                  <div class="col-6">
+                    <input type="radio" class="btn-check" name="signupRoleChoice" id="signupRoleProvider" value="provide_service" />
+                    <label class="btn btn-outline-warning w-100 rounded-3 py-2 text-start fs-7" for="signupRoleProvider">
+                      <div class="fw-bold text-dark" data-i18n="btnAddService">🛠 সেবা প্রদান করুন</div>
+                      <small class="text-muted d-block" style="font-size: 0.7rem;" data-i18n="lblProviderMode">সেবাদাতা</small>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Full Name Field -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold text-dark small mb-1" data-i18n="lblFullName">পূর্ণ নাম</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-id-card"></i></span>
+                  <input type="text" class="form-control border-start-0 ps-0" id="signupNameInput" placeholder="যেমন: মোঃ সাব্বির হোসেন" required />
+                </div>
+              </div>
+
+              <!-- Email or Phone Field -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold text-dark small mb-1" data-i18n="lblEmailOrPhone">ইমেইল অথবা মোবাইল নম্বর</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-envelope"></i></span>
+                  <input type="text" class="form-control border-start-0 ps-0" id="signupIdentifierInput" placeholder="017XXXXXXXX / email@domain.com" required />
+                </div>
+              </div>
+
+              <!-- Password Field -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold text-dark small mb-1" data-i18n="lblNewPassword">নতুন পাসওয়ার্ড তৈরি করুন</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-lock"></i></span>
+                  <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="signupPasswordInput" placeholder="সর্বনিম্ন ৬ অক্ষর" required />
+                  <button class="btn btn-light border border-start-0 text-muted" type="button" id="signupPasswordToggleBtn">
+                    <i class="fa-solid fa-eye" id="signupPassEyeIcon"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Signup Submit Button -->
+              <button type="submit" class="btn btn-warning w-100 py-2.5 rounded-pill fw-bold text-dark shadow-sm" id="signupSubmitBtn">
+                <i class="fa-solid fa-user-plus me-2"></i> <span data-i18n="btnSignup">নতুন অ্যাকাউন্ট তৈরি করুন</span>
+              </button>
+            </form>
+
+            <!-- Switch to Login Link -->
+            <div class="text-center mt-3 pt-2">
+              <span class="text-muted small" data-i18n="lblAlreadyAccount">ইতিমধ্যে অ্যাকাউন্ট আছে?</span>
+              <button type="button" class="btn btn-link text-primary p-0 fw-bold small text-decoration-none ms-1" id="toggleToLoginLink">
+                <span data-i18n="btnLogin">লগইন করুন</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Custom App JS -->
+  <script src="/js/app.js"></script>
+</body>
+</html>

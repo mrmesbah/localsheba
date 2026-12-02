@@ -1,0 +1,23 @@
+{
+  "short_name": "Local Seba",
+  "name": "Local Seba - All Local Services in One Place",
+  "description": "Location-based marketplace connecting verified local service providers with nearby customers in Bangladesh.",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1063/1063376.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1063/1063376.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0F4C81",
+  "theme_color": "#0F4C81",
+  "display": "standalone",
+  "orientation": "portrait",
+  "categories": ["utilities", "business", "services"]
+}

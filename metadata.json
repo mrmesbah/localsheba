@@ -1,0 +1,6 @@
+{
+  "name": "Local Seba",
+  "description": "Find Trusted Local Services Near You - Location-based local service marketplace connecting providers and customers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
