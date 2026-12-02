@@ -2430,6 +2430,6 @@ document.addEventListener('DOMContentLoaded', () => {
 // Register the service worker so the app works as an installable PWA (offline cache)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('Service worker registration failed:', err));
+    navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service worker registration failed:', err));
   });
 }
